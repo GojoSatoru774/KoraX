@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KoraX (KORX) — Explorateur Technique de la Blockchain</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b0f19; color: #f1f5f9; margin: 0; padding: 20px; }
+    .container { max-width: 980px; margin: auto; }
+    h1 { color: #38bdf8; margin-bottom: 4px; }
+    .badge { display: inline-block; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; padding: 4px 10px; border-radius: 99px; font-size: 0.8em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 20px 0; }
+    .card { background: #1e293b; padding: 16px; border-radius: 10px; border: 1px solid #334155; }
+    .card small { color: #94a3b8; display: block; margin-bottom: 6px; }
+    .card strong { font-size: 1.2em; color: #38bdf8; }
+    .api-box { display: flex; gap: 8px; margin: 15px 0; }
+    input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; }
+    button { padding: 10px 16px; border-radius: 8px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #1e293b; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9em; }
+    th { background: #0f172a; color: #38bdf8; }
+    code { color: #a5f3fc; }
+    #status-msg { color: #fbbf24; font-size: 0.9em; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>KoraX (KORX) — Explorateur Blockchain</h1>
+    <span class="badge">SHA-256d Proof-of-Work • Offre Max : 20 000 000 KORX • Port P2P : 38333</span>
+    <div class="api-box">
+      <input id="api-input" placeholder="URL HTTPS de l'API publique KoraX" />
+      <button onclick="saveApi()">Connecter</button>
+    </div>
+    <div id="status-msg">Connexion au nœud KoraX...</div>
+    <div class="grid">
+      <div class="card"><small>Hauteur de bloc</small><strong id="blocks">-</strong></div>
+      <div class="card"><small>Offre émise</small><strong id="supply">-</strong></div>
+      <div class="card"><small>Difficulté</small><strong id="difficulty">-</strong></div>
+      <div class="card"><small>Hashrate réseau</small><strong id="hashrate">-</strong></div>
+      <div class="card"><small>Pairs connectés</small><strong id="peers">-</strong></div>
+    </div>
+    <div class="card"><canvas id="supplyChart" height="90"></canvas></div>
+    <h2>Derniers blocs validés</h2>
+    <table>
+      <thead><tr><th>Bloc</th><th>Hash</th><th>Transactions</th><th>Taille</th><th>Date / Heure</th></tr></thead>
+      <tbody id="blocks-table"></tbody>
+    </table>
+  </div>
+  <script>
+    const DEFAULT_API = "https://located-consists-crop-announced.trycloudflare.com";
+    let apiUrl = localStorage.getItem("korax_api") || DEFAULT_API;
+    document.getElementById("api-input").value = apiUrl.startsWith("http") ? apiUrl : "";
+    let chart = null;
+
+    function saveApi() {
+      const val = document.getElementById("api-input").value.trim().replace(/\/$/, "");
+      if (val.startsWith("http")) {
+        apiUrl = val;
+        localStorage.setItem("korax_api", apiUrl);
+        updateExplorer();
+      }
+    }
+
+    async function updateExplorer() {
+      if (!apiUrl.startsWith("http")) return;
+      try {
+        const res = await fetch(apiUrl + "/api/status");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const d = await res.json();
+        document.getElementById("status-msg").textContent = "Nœud synchronisé • Actualisé à " + new Date().toLocaleTimeString();
+        document.getElementById("blocks").textContent = "#" + d.blocks;
+        document.getElementById("supply").textContent = d.circulating_supply.toLocaleString() + " / 20 000 000 KORX";
+        document.getElementById("difficulty").textContent = d.difficulty;
+        document.getElementById("hashrate").textContent = Number(d.networkhashps).toFixed(2) + " H/s";
+        document.getElementById("peers").textContent = d.peers;
+
+        document.getElementById("blocks-table").innerHTML = d.recent_blocks.map(b =>
+          `<tr><td><strong>#${b.height}</strong></td><td><code>${b.hash.slice(0,22)}...</code></td><td>${b.tx_count}</td><td>${b.size} o</td><td>${new Date(b.time*1000).toLocaleString()}</td></tr>`
+        ).join("");
+
+        const mined = Math.max(0, d.circulating_supply - 5000000);
+        const remaining = Math.max(0, d.max_supply - d.circulating_supply);
+        const dataset = [5000000, mined, remaining];
+
+        if (!chart) {
+          chart = new Chart(document.getElementById("supplyChart"), {
+            type: "bar",
+            data: {
+              labels: ["Allocation Créateur (5M)", "Offre Minée", "Reste à Miner"],
+              datasets: [{ label: "KORX", data: dataset, backgroundColor: ["#38bdf8", "#22c55e", "#475569"] }]
+            },
+            options: { responsive: true, animation: false, plugins: { legend: { display: false } } }
+          });
+        } else {
+          chart.data.datasets.data = dataset;
+          chart.update();
+        }
+      } catch (err) {
+        document.getElementById("status-msg").textContent = "Nœud hors ligne ou URL API à actualiser (" + err.message + ")";
+      }
+    }
+    updateExplorer();
+    setInterval(updateExplorer, 10000);
+  </script>
+</body>
+</html>
