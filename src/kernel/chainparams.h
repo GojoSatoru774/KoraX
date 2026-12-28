@@ -160,6 +160,10 @@ public:
         bool enforce_bip94{false};
     };
 
+    struct KoraxOptions {
+        DeploymentOptions dep_opts{};
+    };
+
     struct MainNetOptions {
         DeploymentOptions dep_opts{};
     };
@@ -172,6 +176,7 @@ public:
     static std::unique_ptr<const CChainParams> RegTest() { const RegTestOptions opts{}; return RegTest(opts); }
     static std::unique_ptr<const CChainParams> SigNet(const SigNetOptions& options);
     static std::unique_ptr<const CChainParams> SigNet() { const SigNetOptions opts{}; return SigNet(opts); }
+    static std::unique_ptr<const CChainParams> Korax(const KoraxOptions& options);
     static std::unique_ptr<const CChainParams> Main(const MainNetOptions& options);
     static std::unique_ptr<const CChainParams> Main() { const MainNetOptions opts{}; return Main(opts); }
     static std::unique_ptr<const CChainParams> TestNet(const TestNetOptions& options);

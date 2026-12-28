@@ -22,6 +22,8 @@ std::string ChainTypeToString(ChainType chain)
         return "signet";
     case ChainType::REGTEST:
         return "regtest";
+    case ChainType::KORAX:
+        return "korax";
     }
     assert(false);
 }
@@ -38,6 +40,8 @@ std::optional<ChainType> ChainTypeFromString(std::string_view chain)
         return ChainType::SIGNET;
     } else if (chain == "regtest") {
         return ChainType::REGTEST;
+    } else if (chain == "korax") {
+        return ChainType::KORAX;
     } else {
         return std::nullopt;
     }

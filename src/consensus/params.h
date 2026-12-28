@@ -88,6 +88,8 @@ struct BIP9Deployment {
 struct Params {
     uint256 hashGenesisBlock;
     int nSubsidyHalvingInterval;
+    int64_t nMaxMoney{0};
+    int64_t nMaxMining{0};
     /**
      * Hashes of blocks that
      * - are known to be consensus valid, and

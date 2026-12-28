@@ -15,6 +15,7 @@ enum class ChainType {
     SIGNET,
     REGTEST,
     TESTNET4,
+    KORAX,
 };
 
 std::string ChainTypeToString(ChainType chain);

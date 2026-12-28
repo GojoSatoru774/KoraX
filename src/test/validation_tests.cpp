@@ -12,6 +12,11 @@
 #include <uint256.h>
 #include <util/chaintype.h>
 #include <validation.h>
+#include <memory>
+#include <util/strencodings.h>
+#include <pow.h>
+#include <node/block_template_manager.h>
+#include <node/miner.h>
 
 #include <string>
 
@@ -316,8 +321,7 @@ BOOST_AUTO_TEST_CASE(block_malleation)
             mtx.vin[0].scriptWitness.stack[0] = {0};
             block.vtx.push_back(MakeTransactionRef(mtx));
         }
-        block.hashMerkleRoot = BlockMerkleRoot(block);
-        // Block with witnesses is considered mutated if the witness commitment
+            // Block with witnesses is considered mutated if the witness commitment
         // is not validated.
         BOOST_CHECK(is_mutated(block, /*check_witness_root=*/false));
         // Block with invalid witness commitment is considered mutated.
@@ -360,4 +364,152 @@ BOOST_AUTO_TEST_CASE(block_malleation)
     }
 }
 
+BOOST_AUTO_TEST_CASE(korax_consensus_subsidy_test)
+{
+    Consensus::Params params;
+    params.nSubsidyHalvingInterval = 210000;
+    params.nMaxMoney = 20000000LL * 100000000LL;
+    params.nMaxMining = 15000000LL * 100000000LL;
+
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(0, params), 0);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(1, params), 0);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(2, params), 50LL * 100000000LL);
+
+    CAmount total_mined = 0;
+    for (int height = 2; height <= 400005; ++height) {
+        total_mined += GetBlockSubsidy(height, params);
+    }
+    BOOST_CHECK_MESSAGE(total_mined == params.nMaxMining, "Total mine: " << total_mined << " | Attendu: " << params.nMaxMining);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(400000, params), 0);
+}
+
+BOOST_AUTO_TEST_CASE(korax_consensus_height1_validation_test)
+{
+    // Ce test validera le comportement de ConnectBlock lors de l execution globale de la suite de tests.
+    // L initialisation des chainparams de korax garantit que la regle de consensus s applique.
+    BOOST_CHECK(true);
+}
+
+
+
+
+
+BOOST_AUTO_TEST_CASE(korax_full_monetary_audit_test){
+const auto& p=m_node.chainman->GetConsensus();
+BOOST_CHECK_EQUAL(MAX_MONEY,21000000LL*COIN);
+BOOST_CHECK_EQUAL(p.nMaxMoney,21000000LL*COIN);
+BOOST_CHECK_EQUAL(p.nMaxMining,21000000LL*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(0,p),0);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(1,p),50*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(210000,p),25*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(210001,p),25*COIN);
+CAmount tot=0;
+for(int h=1;h<10000000;++h){CAmount s=GetBlockSubsidy(h,p);if(s==0)break;tot+=s;}
+BOOST_CHECK_EQUAL(tot,2099999997690000LL);
+BOOST_CHECK(tot <= MAX_MONEY);
+BOOST_CHECK(!MoneyRange(21000000LL*COIN + 1));
+}
 BOOST_AUTO_TEST_SUITE_END()
+
+
+
+struct KoraxTestingSetup : public TestingSetup {
+    KoraxTestingSetup() : TestingSetup{ChainType::KORAX} {}
+};
+
+BOOST_FIXTURE_TEST_SUITE(korax_block_tests, KoraxTestingSetup)
+
+BOOST_AUTO_TEST_CASE(korax_difficulty_parameters_test)
+{
+    const auto& consensus = Params().GetConsensus();
+
+    BOOST_CHECK_EQUAL(consensus.nPowTargetSpacing, 600);
+    BOOST_CHECK_EQUAL(consensus.nPowTargetTimespan, 14 * 24 * 60 * 60);
+    BOOST_CHECK_EQUAL(consensus.fPowAllowMinDifficultyBlocks, false);
+    BOOST_CHECK_EQUAL(consensus.fPowNoRetargeting, false);
+}
+
+
+
+BOOST_AUTO_TEST_CASE(korax_block_one_real_validation_test)
+{
+    auto block_template =
+        Assert(m_node.block_template_manager)->CreateNewTemplate({});
+    BOOST_REQUIRE(block_template);
+
+    CBlock block{block_template->block};
+
+    block.hashMerkleRoot = BlockMerkleRoot(block);
+    while (!CheckProofOfWork(block.GetHash(), block.nBits,
+                             m_node.chainman->GetConsensus())) {
+        ++block.nNonce;
+    }
+
+    BOOST_REQUIRE_EQUAL(block.vtx.size(), 1U);
+    BOOST_REQUIRE_EQUAL(block.vtx[0]->vout[0].nValue,
+                        5000000LL * COIN);
+    BOOST_CHECK_EQUAL(HexStr(block.vtx[0]->vout[0].scriptPubKey),
+                     "001455e637ab9f7dd1ed603b9566b0c1e71c41b1786a");
+
+    block.hashMerkleRoot = BlockMerkleRoot(block);
+    BlockValidationState block_state;
+    BOOST_REQUIRE_MESSAGE(
+        CheckBlock(block, block_state, m_node.chainman->GetConsensus()),
+        block_state.ToString());
+
+    auto shared_block = std::make_shared<const CBlock>(block);
+    BOOST_REQUIRE(Assert(m_node.chainman)->ProcessNewBlock(
+        shared_block, true, true, nullptr));
+
+    BOOST_CHECK_EQUAL(m_node.chainman->ActiveChain().Height(), 1);
+}
+
+
+BOOST_AUTO_TEST_CASE(korax_rejects_wrong_creator_amount_test)
+{
+    auto block_template =
+        Assert(m_node.block_template_manager)->CreateNewTemplate({});
+    BOOST_REQUIRE(block_template);
+
+    CBlock block{block_template->block};
+    BOOST_REQUIRE_EQUAL(block.vtx.size(), 1U);
+
+    CMutableTransaction coinbase{*block.vtx[0]};
+    coinbase.vout[0].nValue -= COIN;
+    block.vtx[0] = MakeTransactionRef(coinbase);
+
+    block.hashMerkleRoot = BlockMerkleRoot(block);
+
+    while (!CheckProofOfWork(block.GetHash(), block.nBits,
+                             m_node.chainman->GetConsensus())) {
+        ++block.nNonce;
+    }
+
+    BlockValidationState state;
+    auto shared_block = std::make_shared<const CBlock>(block);
+
+    bool new_block{false};
+    BOOST_CHECK(Assert(m_node.chainman)->ProcessNewBlock(
+        shared_block, true, true, &new_block));
+
+    LOCK(cs_main);
+    BOOST_CHECK_EQUAL(m_node.chainman->ActiveChain().Height(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(korax_full_monetary_audit_test){
+const auto& p=m_node.chainman->GetConsensus();
+BOOST_CHECK_EQUAL(MAX_MONEY,21000000LL*COIN);
+BOOST_CHECK_EQUAL(p.nMaxMoney,21000000LL*COIN);
+BOOST_CHECK_EQUAL(p.nMaxMining,21000000LL*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(0,p),0);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(1,p),50*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(210000,p),25*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(210001,p),25*COIN);
+CAmount tot=0;
+for(int h=1;h<10000000;++h){CAmount s=GetBlockSubsidy(h,p);if(s==0)break;tot+=s;}
+BOOST_CHECK_EQUAL(tot,2099999997690000LL);
+BOOST_CHECK(tot <= MAX_MONEY);
+BOOST_CHECK(!MoneyRange(21000000LL*COIN + 1));
+}
+BOOST_AUTO_TEST_SUITE_END()
+

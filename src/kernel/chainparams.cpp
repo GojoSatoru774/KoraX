@@ -3,6 +3,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#include <arith_uint256.h>
 #include <kernel/chainparams.h>
 
 #include <chainparamsseeds.h>
@@ -696,6 +697,88 @@ std::unique_ptr<const CChainParams> CChainParams::RegTest(const RegTestOptions& 
     return std::make_unique<const CRegTestParams>(options);
 }
 
+class CKoraxParams : public CRegTestParams
+{
+public:
+    explicit CKoraxParams(const KoraxOptions& options)
+        : CRegTestParams(RegTestOptions{})
+    {
+        m_chain_type = ChainType::KORAX;
+
+        consensus.nSubsidyHalvingInterval = 210000;
+        consensus.nMaxMoney = 21000000LL * COIN;
+        consensus.nMaxMining = 21000000LL * COIN;
+
+        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.nPowTargetTimespan = 14 * 24 * 60 * 60;
+        consensus.fPowAllowMinDifficultyBlocks = false;
+        consensus.fPowNoRetargeting = false;
+        arith_uint256 korax_pow_limit;
+        korax_pow_limit.SetCompact(0x1f00ffff);
+        consensus.powLimit = ArithToUint256(korax_pow_limit);
+
+        pchMessageStart = {
+            static_cast<unsigned char>('K'),
+            static_cast<unsigned char>('O'),
+            static_cast<unsigned char>('R'),
+            static_cast<unsigned char>('X')
+        };
+
+        nDefaultPort = 28333;
+        nPruneAfterHeight = 1000;
+
+        base58Prefixes[PUBKEY_ADDRESS] = {45};
+        base58Prefixes[SCRIPT_ADDRESS] = {50};
+        base58Prefixes[SECRET_KEY] = {173};
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x4B, 0x52, 0x58};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x4B, 0x52, 0x59};
+
+        bech32_hrp = "korax";
+        silent_payments_hrp = "koraxsp";
+
+        vSeeds.clear();
+        vFixedSeeds.clear();
+        m_assumeutxo_data.clear();
+
+        chainTxData = ChainTxData{
+            .nTime = 0,
+            .tx_count = 0,
+            .dTxRate = 0.001,
+        };
+
+        ApplyDeploymentOptions(options.dep_opts);
+
+        const char* timestamp = "KoraX genesis block - independent network";
+        const CScript output_script = CScript() << OP_TRUE;
+
+        const uint32_t genesis_bits = 0x1f00ffff;
+        arith_uint256 genesis_target;
+        genesis_target.SetCompact(genesis_bits);
+
+        uint32_t nonce = 0;
+        do {
+            genesis = CreateGenesisBlock(
+                timestamp,
+                output_script,
+                1794312000,
+                nonce++,
+                genesis_bits,
+                1,
+                0
+            );
+        } while (
+            UintToArith256(genesis.GetHash()) > genesis_target
+        );
+
+        consensus.hashGenesisBlock = genesis.GetHash();
+    }
+};
+
+std::unique_ptr<const CChainParams> CChainParams::Korax(const KoraxOptions& options)
+{
+    return std::make_unique<const CKoraxParams>(options);
+}
+
 std::unique_ptr<const CChainParams> CChainParams::Main(const MainNetOptions& options)
 {
     return std::make_unique<const CMainParams>(options);
@@ -729,6 +812,7 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
     const auto testnet4_msg = CChainParams::TestNet4()->MessageStart();
     const auto regtest_msg = CChainParams::RegTest()->MessageStart();
     const auto signet_msg = CChainParams::SigNet()->MessageStart();
+    const auto korax_msg = CChainParams::Korax(CChainParams::KoraxOptions{})->MessageStart();
 
     if (std::ranges::equal(message, mainnet_msg)) {
         return ChainType::MAIN;
@@ -740,6 +824,8 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
         return ChainType::REGTEST;
     } else if (std::ranges::equal(message, signet_msg)) {
         return ChainType::SIGNET;
+    } else if (std::ranges::equal(message, korax_msg)) {
+        return ChainType::KORAX;
     }
     return std::nullopt;
 }

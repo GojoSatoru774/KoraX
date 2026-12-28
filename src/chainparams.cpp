@@ -153,6 +153,10 @@ std::unique_ptr<const CChainParams> CreateChainParams(const ArgsManager& args, c
         ReadSigNetArgs(args, opts);
         return CChainParams::SigNet(opts);
     }
+    case ChainType::KORAX: {
+        auto opts = CChainParams::KoraxOptions{};
+        return CChainParams::Korax(opts);
+    }
     case ChainType::REGTEST: {
         auto opts = CChainParams::RegTestOptions{};
         ReadRegTestArgs(args, opts);

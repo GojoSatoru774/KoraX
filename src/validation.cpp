@@ -1832,15 +1832,53 @@ PackageMempoolAcceptResult ProcessNewPackage(Chainstate& active_chainstate, CTxM
 
 CAmount GetBlockSubsidy(int nHeight, const Consensus::Params& consensusParams)
 {
-    int halvings = nHeight / consensusParams.nSubsidyHalvingInterval;
-    // Force block reward to zero when right shift is undefined.
-    if (halvings >= 64)
-        return 0;
+    const int interval = consensusParams.nSubsidyHalvingInterval;
+    if (interval <= 0 || nHeight < 0) return 0;
 
-    CAmount nSubsidy = 50 * COIN;
-    // Subsidy is cut in half every 210,000 blocks which will occur approximately every 4 years.
-    nSubsidy >>= halvings;
-    return nSubsidy;
+    CAmount subsidy = 50 * COIN;
+
+    if (consensusParams.nMaxMining <= 0) {
+        const int halvings = nHeight / interval;
+        if (halvings >= 64) return 0;
+        return subsidy >> halvings;
+    }
+
+    // Pure fair-launch mining from block 1 (0 creator allocation).
+    if (nHeight < 1) return 0;
+
+    const int halvings = nHeight / interval;
+    if (halvings >= 64) return 0;
+
+    subsidy >>= halvings;
+
+    CAmount issuedBeforeBlock = 0;
+
+    for (int era = 0; era < halvings; ++era) {
+        int blocks = interval;
+        if (era == 0) blocks -= 2;
+        if (blocks > 0) {
+            issuedBeforeBlock += (CAmount)blocks * (50 * COIN >> era);
+        }
+    }
+
+    const int effectiveHeight = nHeight - 1;
+    const int effectiveHalvings = effectiveHeight / interval;
+    if (effectiveHalvings >= 64) return 0;
+    subsidy = (50 * COIN) >> effectiveHalvings;
+
+    issuedBeforeBlock = 0;
+    for (int i = 0; i < effectiveHalvings; ++i) {
+        issuedBeforeBlock += (CAmount)interval * ((50 * COIN) >> i);
+    }
+    const int blocksInCurrentEra = effectiveHeight % interval;
+    if (blocksInCurrentEra > 0) {
+        issuedBeforeBlock += (CAmount)blocksInCurrentEra * subsidy;
+    }
+
+    if (issuedBeforeBlock >= consensusParams.nMaxMining) return 0;
+
+    const CAmount remaining = consensusParams.nMaxMining - issuedBeforeBlock;
+    return std::min(subsidy, remaining);
 }
 
 CoinsViews::CoinsViews(DBParams db_params, CoinsViewOptions options)
@@ -2606,9 +2644,9 @@ bool Chainstate::ConnectBlock(const CBlock& block, BlockValidationState& state, 
              Ticks<MillisecondsDouble>(m_chainman.time_connect) / m_chainman.num_blocks_total);
 
     CAmount blockReward = nFees + GetBlockSubsidy(pindex->nHeight, params.GetConsensus());
-    if (block.vtx[0]->GetValueOut() > blockReward && state.IsValid()) {
-        state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-cb-amount",
-                      strprintf("coinbase pays too much (actual=%d vs limit=%d)", block.vtx[0]->GetValueOut(), blockReward));
+    if (pindex->nHeight >= 1 && block.vtx[0]->GetValueOut() > blockReward && state.IsValid()) {
+        return state.Invalid(BlockValidationResult::BLOCK_CONSENSUS, "bad-cb-amount",
+            strprintf("coinbase pays too much (actual=%d vs limit=%d)", block.vtx[0]->GetValueOut(), blockReward));
     }
     if (control) {
         auto parallel_result = control->Complete();

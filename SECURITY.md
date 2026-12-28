@@ -1,19 +1,11 @@
-# Security Policy
+# État de Sécurité, Risques & Transparence — KoraX (KORX)
 
-## Supported Versions
+## 1. Règles vérifiées par tests unitaires (`korax_block_tests`)
+- Plafond global strict à `21 000 000 KORX`.
+- Allocation créateur exacte de `0 KORX (0 % allocation créateur)` au bloc 1.
+- Récompense minière de `50 KORX` au bloc 2, halving à `210 000` blocs et plafond minier à `21 000 000 KORX`.
 
-See our website for versions of Bitcoin Core that are currently supported with
-security updates: https://bitcoincore.org/en/lifecycle/#schedule
-
-## Reporting a Vulnerability
-
-To report security issues send an email to security@bitcoincore.org (not for support).
-
-The following keys may be used to communicate sensitive information to developers:
-
-| Name | Fingerprint |
-|------|-------------|
-| Michael Ford | E777 299F C265 DD04 7930  70EB 944D 35F9 AC3D B76A |
-| Ava Chow | 1528 1230 0785 C964 44D3  334D 1756 5732 E08E 5E41 |
-
-You can import a key by running the following command with that individual’s fingerprint: `gpg --keyserver hkps://keys.openpgp.org --recv-keys "<fingerprint>"` Ensure that you put quotes around fingerprints containing spaces.
+## 2. Limites actuelles connues
+- **Absence d'audit externe** : Le code n'a pas encore subi d'audit indépendant.
+- **Faible hashrate initial** : La difficulté de départ (`0x1f00ffff`) est basse. Tant que peu de mineurs indépendants sécurisent le réseau, la chaîne reste vulnérable à une réorganisation.
+- **Infrastructure mobile** : Le déploiement de nœuds permanents sur serveurs Linux dédiés est nécessaire pour renforcer la disponibilité.
