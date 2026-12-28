@@ -27,7 +27,7 @@
 <body>
   <div class="container">
     <h1>KoraX (KORX) — Explorateur Blockchain</h1>
-    <span class="badge">SHA-256d Proof-of-Work • Offre Max : 20 000 000 KORX • Port P2P : 38333</span>
+    <span class="badge">SHA-256d Proof-of-Work • Offre Max : 21 000 000 KORX • Port P2P : 38333</span>
     <div class="api-box">
       <input id="api-input" placeholder="URL HTTPS de l'API publique KoraX" />
       <button onclick="saveApi()">Connecter</button>
@@ -70,7 +70,7 @@
         const d = await res.json();
         document.getElementById("status-msg").textContent = "Nœud synchronisé • Actualisé à " + new Date().toLocaleTimeString();
         document.getElementById("blocks").textContent = "#" + d.blocks;
-        document.getElementById("supply").textContent = d.circulating_supply.toLocaleString() + " / 20 000 000 KORX";
+        document.getElementById("supply").textContent = d.circulating_supply.toLocaleString() + " / 21 000 000 KORX";
         document.getElementById("difficulty").textContent = d.difficulty;
         document.getElementById("hashrate").textContent = Number(d.networkhashps).toFixed(2) + " H/s";
         document.getElementById("peers").textContent = d.peers;
@@ -79,9 +79,9 @@
           `<tr><td><strong>#${b.height}</strong></td><td><code>${b.hash.slice(0,22)}...</code></td><td>${b.tx_count}</td><td>${b.size} o</td><td>${new Date(b.time*1000).toLocaleString()}</td></tr>`
         ).join("");
 
-        const mined = Math.max(0, d.circulating_supply - 5000000);
+        const mined = Math.max(0, d.circulating_supply - 0);
         const remaining = Math.max(0, d.max_supply - d.circulating_supply);
-        const dataset = [5000000, mined, remaining];
+        const dataset = [0, mined, remaining];
 
         if (!chart) {
           chart = new Chart(document.getElementById("supplyChart"), {

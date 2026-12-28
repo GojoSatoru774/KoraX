@@ -5,7 +5,7 @@ contract WrappedKoraX {
     string public constant name = "Wrapped KoraX";
     string public constant symbol = "wKORX";
     uint8 public constant decimals = 8;
-    uint256 public constant MAX_SUPPLY = 20_000_000 * 10**8;
+    uint256 public constant MAX_SUPPLY = 21_000_000 * 10**8;
     uint256 public totalSupply;
     address public owner;
 

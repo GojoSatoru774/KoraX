@@ -1,9 +1,9 @@
 # État de Sécurité, Risques & Transparence — KoraX (KORX)
 
 ## 1. Règles vérifiées par tests unitaires (`korax_block_tests`)
-- Plafond global strict à `20 000 000 KORX`.
-- Allocation créateur exacte de `5 000 000 KORX` au bloc 1.
-- Récompense minière de `50 KORX` au bloc 2, halving à `210 000` blocs et plafond minier à `15 000 000 KORX`.
+- Plafond global strict à `21 000 000 KORX`.
+- Allocation créateur exacte de `0 KORX (0 % allocation créateur)` au bloc 1.
+- Récompense minière de `50 KORX` au bloc 2, halving à `210 000` blocs et plafond minier à `21 000 000 KORX`.
 
 ## 2. Limites actuelles connues
 - **Absence d'audit externe** : Le code n'a pas encore subi d'audit indépendant.
