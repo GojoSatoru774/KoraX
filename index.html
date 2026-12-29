@@ -1,107 +1,543 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KoraX (KORX) — Explorateur Technique de la Blockchain</title>
-  <script src="https://jsdelivr.net"></script>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0b0f19; color: #f1f5f9; margin: 0; padding: 20px; }
-    .container { max-width: 980px; margin: auto; }
-    h1 { color: #38bdf8; margin-bottom: 4px; }
-    .badge { display: inline-block; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; padding: 4px 10px; border-radius: 99px; font-size: 0.8em; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 20px 0; }
-    .card { background: #1e293b; padding: 16px; border-radius: 10px; border: 1px solid #334155; }
-    .card small { color: #94a3b8; display: block; margin-bottom: 6px; }
-    .card strong { font-size: 1.2em; color: #38bdf8; }
-    .api-box { display: flex; gap: 8px; margin: 15px 0; }
-    input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9; }
-    button { padding: 10px 16px; border-radius: 8px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #1e293b; border-radius: 10px; overflow: hidden; }
-    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9em; }
-    th { background: #0f172a; color: #38bdf8; }
-    code { color: #a5f3fc; }
-    #status-msg { color: #fbbf24; font-size: 0.9em; margin-top: 6px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KoraX Network | Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#edf3ff;font-family:Arial,sans-serif}
+header{height:78px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d2a40;background:#0b1322}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#398cff,#1554d1);display:grid;place-items:center;font-size:25px;font-weight:bold}
+h1{font-size:21px;margin:0}
+.brand p{margin:4px 0;color:#8295b5;font-size:11px}
+nav{color:#9aacca;font-size:13px}
+main{max-width:1150px;margin:38px auto;padding:0 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h2{font-size:27px;margin:0 0 8px}
+.subtitle{color:#91a2bd;font-size:13px;margin:0}
+.status{display:inline-flex;align-items:center;gap:8px;background:#153a2c;color:#72e6aa;border:1px solid #245a43;border-radius:30px;padding:10px 15px;font-size:12px}
+.dot{width:8px;height:8px;background:#55d994;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:27px}
+.card{background:linear-gradient(145deg,#121e31,#0e1727);border:1px solid #263750;border-radius:16px;padding:22px;min-width:0}
+.card p{color:#91a2bd;font-size:13px;margin:0 0 17px}
+.value{font-size:27px;font-weight:bold;overflow-wrap:anywhere}
+.unit{font-size:12px;color:#9aacca;font-weight:normal}
+.small{font-size:11px;color:#8295b5;margin-top:10px}
+.section{margin-top:20px}
+.section-title{font-size:17px;margin:0 0 14px}
+.block{font-size:12px;color:#b5ccf3;line-height:1.8;overflow-wrap:anywhere}
+.progress-track{height:9px;background:#263750;border-radius:10px;overflow:hidden;margin-top:15px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#2878ff,#53b8ff);border-radius:10px}
+.market{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.market strong{font-size:19px}
+.market span{font-size:12px;color:#91a2bd}
+button{background:#2878ff;color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;cursor:pointer}
+button:hover{background:#438aff}
+.warning{color:#e8bd75;font-size:12px;line-height:1.7;margin-top:18px}
+footer{text-align:center;color:#71819b;font-size:11px;padding:35px}
+@media(max-width:600px){header{padding:0 18px}nav{display:none}main{margin:27px auto}.value{font-size:24px}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>KoraX (KORX) — Explorateur Blockchain</h1>
-    <span class="badge">SHA-256d Proof-of-Work • Offre Max : 21 000 000 KORX • Port P2P : 38333</span>
-    <div class="api-box">
-      <input id="api-input" placeholder="URL HTTPS de l'API publique KoraX" />
-      <button onclick="saveApi()">Connecter</button>
+<!-- KORAX_REAL_RPC_PANEL -->
+<section id="korax-real-network" style="max-width:1100px;margin:20px auto;padding:20px;border:1px solid #10b981;border-radius:12px;background:#0b1220;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:16px;">
+    <div>
+      <span style="background:#10b981;color:#022c22;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;">DONNÉES BLOCKCHAIN RÉELLES (RPC)</span>
+      <h2 style="margin:8px 0 0 0;font-size:20px;">État du Réseau Principal KoraX (KORX)</h2>
     </div>
-    <div id="status-msg">Connexion au nœud KoraX...</div>
-    <div class="grid">
-      <div class="card"><small>Hauteur de bloc</small><strong id="blocks">-</strong></div>
-      <div class="card"><small>Offre émise</small><strong id="supply">-</strong></div>
-      <div class="card"><small>Difficulté</small><strong id="difficulty">-</strong></div>
-      <div class="card"><small>Hashrate réseau</small><strong id="hashrate">-</strong></div>
-      <div class="card"><small>Pairs connectés</small><strong id="peers">-</strong></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input id="korax-rpc-endpoint" type="text" value="https://promoting-email-visible-missed.trycloudflare.com/api/status" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:13px;width:250px;" title="URL du pont RPC KoraX">
+      <button onclick="fetchKoraXRealStatus()" style="background:#10b981;color:#022c22;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;">Actualiser</button>
     </div>
-    <div class="card"><canvas id="supplyChart" height="90"></canvas></div>
-    <h2>Derniers blocs validés</h2>
-    <table>
-      <thead><tr><th>Bloc</th><th>Hash</th><th>Transactions</th><th>Taille</th><th>Date / Heure</th></tr></thead>
-      <tbody id="blocks-table"></tbody>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
+      <div style="font-size:12px;color:#94a3b8;">État du Nœud & Sync</div>
+      <div id="krx-node-status" style="font-size:16px;font-weight:700;margin-top:4px;color:#38bdf8;">Chargement...</div>
+    </div>
+    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
+      <div style="font-size:12px;color:#94a3b8;">Hauteur de la Blockchain</div>
+      <div id="krx-height" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
+    </div>
+    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
+      <div style="font-size:12px;color:#94a3b8;">Offre Réellement Émise</div>
+      <div id="krx-supply" style="font-size:16px;font-weight:700;margin-top:4px;color:#10b981;">--</div>
+    </div>
+    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
+      <div style="font-size:12px;color:#94a3b8;">Récompense par Bloc</div>
+      <div id="krx-reward" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
+    </div>
+    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
+      <div style="font-size:12px;color:#94a3b8;">Transactions Vérifiées</div>
+      <div id="krx-txs" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
+    </div>
+    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
+      <div style="font-size:12px;color:#94a3b8;">Connexions P2P</div>
+      <div id="krx-peers" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
+    </div>
+  </div>
+  <div style="margin-top:12px;background:#0f172a;padding:10px 12px;border-radius:8px;border:1px solid #1e293b;font-size:12px;color:#94a3b8;word-break:break-all;">
+    <strong>Dernier Bloc Hash :</strong> <span id="krx-besthash" style="color:#e2e8f0;font-family:monospace;">--</span>
+  </div>
+  <p style="margin:10px 0 0 0;font-size:11px;color:#64748b;">
+    Note : Cette section affiche uniquement les données vérifiées issues du nœud RPC KoraX (sans aucune donnée privée de portefeuille ni cotation fictive). Toute module de marché ou graphique situé plus bas relève d'un environnement de test séparé.
+  </p>
+</section>
+<script>
+async function fetchKoraXRealStatus() {
+  const input = document.getElementById('korax-rpc-endpoint');
+  const url = (input && input.value.trim()) ? input.value.trim() : 'https://promoting-email-visible-missed.trycloudflare.com/api/status';
+  try {
+    const res = await fetch(url);
+    const d = await res.json();
+    document.getElementById('krx-node-status').textContent = (d.etat_noeud || 'INCONNU') + ' (' + (d.synchronisation ?? 0) + '% sync)';
+    document.getElementById('krx-height').textContent = (d.hauteur ?? 0) + ' / ' + (d.headers ?? 0) + ' blocs';
+    document.getElementById('krx-supply').textContent = (d.offre_emise_korx ?? 0).toLocaleString('fr-FR') + ' / ' + (d.offre_max_korx ?? 21000000).toLocaleString('fr-FR') + ' KORX';
+    document.getElementById('krx-reward').textContent = (d.recompense_bloc_actuelle ?? 0) + ' KORX';
+    document.getElementById('krx-txs').textContent = d.transactions_verifiees ?? 0;
+    document.getElementById('krx-peers').textContent = d.connexions_p2p ?? 0;
+    document.getElementById('krx-besthash').textContent = d.dernier_bloc_hash || '--';
+  } catch (e) {
+    document.getElementById('krx-node-status').textContent = 'HORS_LIGNE (Nœud local non joint)';
+  }
+}
+document.addEventListener('DOMContentLoaded', fetchKoraXRealStatus);
+setInterval(fetchKoraXRealStatus, 15000);
+</script>
+
+<p><a href="/KORAX_TECHNICAL_PROFILE.md" target="_blank" rel="noopener">Consulter le profil technique KoraX</a></p>
+<p><a href="/tv-chart.html" style="display:inline-block;padding:10px 16px;background:#243342;color:white;border-radius:8px;text-decoration:none;">Ouvrir le graphique KORX</a></p>
+<header>
+ <div class="brand">
+  <div class="logo">K</div>
+  <div><h1>KoraX Network</h1><p>BLOCKCHAIN DASHBOARD</p></div>
+ </div>
+ <nav>NETWORK &nbsp; · &nbsp; EXPLORER &nbsp; · &nbsp; WALLET</nav>
+</header>
+<main>
+ <div class="top">
+  <div><h2>Network overview</h2><p class="subtitle">Vue d'ensemble de votre nœud KoraX</p></div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Connexion en cours...</span></div>
+ </div>
+
+ <div class="grid">
+  <div class="card"><p>Hauteur blockchain</p><div class="value" id="blocks">—</div><div class="small">Blocs enregistrés</div></div>
+  <div class="card"><p>Solde disponible</p><div class="value" id="available">—</div><div class="small">KORX · Portefeuille connecté</div></div>
+  <div class="card"><p>Récompenses immatures</p><div class="value" id="immature">—</div><div class="small">KORX · En attente de maturité</div></div>
+  <div class="card"><p>Total du portefeuille</p><div class="value" id="total">—</div><div class="small">Solde disponible + récompenses immatures</div></div>
+ </div>
+
+ <div class="card section">
+  
+ <div class="card section" id="korax-wallet">
+  <h3 class="section-title">KoraX Wallet — Adresse de réception</h3>
+  <p class="small">Adresse publique du portefeuille korax_creator</p>
+  <input id="wallet-address" type="text" readonly value="Chargement..." style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px">
+  <button type="button" id="copy-wallet-address" style="margin-top:10px">Copier mon adresse</button>
+  <p id="wallet-copy-status" class="small"></p>
+  <h3 style="margin-top:22px">Transactions du portefeuille</h3>
+  <div style="overflow-x:auto">
+   <table style="width:100%;text-align:left;border-collapse:collapse">
+    <thead><tr><th>Date</th><th>Type</th><th>Montant KORX</th><th>Confirmations</th></tr></thead>
+    <tbody id="wallet-transactions"><tr><td colspan="4">Chargement...</td></tr></tbody>
+   </table>
+  </div>
+  <p class="small">Réseau local KoraX de développement. Aucun dépôt réel.</p>
+ </div>
+
+  <h3 class="section-title">État de la blockchain</h3>
+  <p>Dernier bloc enregistré</p>
+  <div class="block" id="hash">Chargement...</div>
+  <p style="margin-top:23px">Progression de vérification</p>
+  <div class="value" id="progress">—</div>
+  <div class="progress-track"><div class="progress-fill" id="progressbar"></div></div>
+  <div class="small" id="chain">Réseau : en attente</div>
+ </div>
+
+ <div class="card section market" style="display:block">
+  <h3>Marché KORX</h3>
+  <p id="market-status">Aucune transaction de marché enregistrée</p>
+  <div style="width:100%;height:220px;margin-top:15px">
+    <svg viewBox="0 0 600 220" width="100%" height="220">
+<g stroke="#26364f" stroke-width="1" fill="none">
+<path d="M45 20 V180 H580"/>
+<path d="M45 60 H580 M45 100 H580 M45 140 H580" stroke-dasharray="4 5"/>
+</g>
+<polyline id="market-line" points="" fill="none" stroke="#55d994" stroke-width="3"/>
+<g id="market-dots"></g>
+<text id="market-empty" x="300" y="105" fill="#91a4bd" text-anchor="middle" font-size="16">En attente des premières transactions</text>
+</svg>
+  </div>
+  <h3 style="margin-top:25px">Nouvelle transaction simulée</h3>
+  <form id="trade-form" style="display:grid;gap:12px;margin-top:15px">
+    <label>Type de transaction
+      <select id="trade-side">
+        <option value="ACHAT">ACHAT simulé</option>
+        <option value="VENTE">VENTE simulée</option>
+      </select>
+    </label>
+    <label>Quantité de KORX
+      <input id="trade-amount" type="number" min="0.000001" step="any" required placeholder="Ex. 10">
+    </label>
+    <label>Montant fictif
+      <input id="trade-quote" type="number" min="0.000001" step="any" required placeholder="Ex. 5">
+    </label>
+    <button type="submit">Enregistrer la simulation</button>
+    <p id="trade-message" class="small">Simulation uniquement, aucun transfert réel.</p>
+  </form>
+  <h3 style="margin-top:25px">Historique des transactions</h3>
+  <div style="overflow-x:auto">
+   <table style="width:100%;border-collapse:collapse;text-align:left">
+    <thead>
+     <tr>
+      <th>Type</th><th>Quantité</th><th>Prix</th><th>Montant</th><th>Date</th>
+     </tr>
+    </thead>
+    <tbody id="market-history"></tbody>
+   </table>
+  </div>
+  <p class="small">Aucune cotation publique disponible pour le moment.</p>
+</div>  
+
+ <div 	 
+class="top section">
+  <span class="small" id="updated">En attente des données...</span>
+  <button onclick="refreshData()">Actualiser les données</button>
+ </div>
+ <div class="warning" id="warning">Prototype de développement : les soldes affichés concernent uniquement le portefeuille local. Ils ne représentent pas l'offre totale ni une cotation publique de KORX.</div>
+</main>
+<footer>KoraX Network · Prototype de développement</footer>
+
+<section id="korax-orderbook" style="margin:24px 0;padding:16px;border:1px solid #444;border-radius:12px;">
+  <h2>Carnet d'ordres KORX</h2>
+  <p>Mode : SIMULATION UNIQUEMENT — KORX / unité fictive</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+    <div>
+      <h3>ACHATS</h3>
+      <table style="width:100%;text-align:left;">
+        <thead><tr><th>Prix</th><th>Quantité</th></tr></thead>
+        <tbody id="order-bids"><tr><td colspan="2">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+    <div>
+      <h3>VENTES</h3>
+      <table style="width:100%;text-align:left;">
+        <thead><tr><th>Prix</th><th>Quantité</th></tr></thead>
+        <tbody id="order-asks"><tr><td colspan="2">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <h3>Dernières exécutions</h3>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;text-align:left;">
+      <thead><tr><th>Quantité</th><th>Prix</th><th>Total fictif</th></tr></thead>
+      <tbody id="order-fills"><tr><td colspan="3">Chargement…</td></tr></tbody>
     </table>
   </div>
-  <script>
-    const DEFAULT_API = "https://located-consists-crop-announced.trycloudflare.com";
-    let apiUrl = localStorage.getItem("korax_api") || DEFAULT_API;
-    document.getElementById("api-input").value = apiUrl.startsWith("http") ? apiUrl : "";
-    let chart = null;
+  <p id="orderbook-status" aria-live="polite">Chargement du carnet…</p>
+</section>
+<script>
+const API="http://127.0.0.1:5004";
+async function refreshMarket(){
+ const status=document.getElementById("market-status");
+ const line=document.getElementById("market-line");
+ const dots=document.getElementById("market-dots");
+ const empty=document.getElementById("market-empty");
+ const historyBody=document.getElementById("market-history");
+ try{
+  const r=await fetch(API+"/api/simulation-history");
+  if(!r.ok) throw Error();
+  const data=await r.json();
+  const trades=(data.trades||[]).filter(t=>Number.isFinite(Number(t.price)) && Number(t.price)>0);
+  dots.replaceChildren();
+  historyBody.replaceChildren();
+  if(!trades.length){
+   line.setAttribute("points","");
+   empty.style.display="block";
+   status.textContent="Aucune transaction de marché enregistrée";
+   return;
+  }
+  empty.style.display="none";
+  const prices=trades.map(t=>Number(t.price));
+  const min=Math.min(...prices), max=Math.max(...prices);
+  const range=max-min || 1;
+  const points=prices.map((price,i)=>{
+   const x=45+535*i/Math.max(1,prices.length-1);
+   const y=160-(price-min)/range*120;
+   return `${x},${y}`;
+  });
+  line.setAttribute("points",points.join(" "));
+  const ns="http://www.w3.org/2000/svg";
+  points.forEach(point=>{
+   const [x,y]=point.split(",");
+   const c=document.createElementNS(ns,"circle");
+   c.setAttribute("cx",x);
+   c.setAttribute("cy",y);
+   c.setAttribute("r","4");
+   c.setAttribute("fill","#55d994");
+   dots.appendChild(c);
+  });
+  const last=trades[trades.length-1];
+  trades.slice().reverse().forEach(t=>{
+   const tr=document.createElement("tr");
+   const values=[
+    t.side || "ACHAT",
+    Number(t.base_amount).toLocaleString("fr-FR"),
+    Number(t.price).toLocaleString("fr-FR"),
+    Number(t.quote_amount).toLocaleString("fr-FR"),
+    t.executed_at ? new Date(t.executed_at).toLocaleString("fr-FR") : "—"
+   ];
+   values.forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value;
+    td.style.padding="9px 6px";
+    td.style.borderBottom="1px solid #26364f";
+    tr.appendChild(td);
+   });
+   historyBody.appendChild(tr);
+  });
+  status.textContent=trades.length+" transaction(s) · Dernier prix : "+Number(last.price).toLocaleString("fr-FR")+" unité(s) fictive(s) par KORX";
+ }catch(e){
+  status.textContent="Historique du marché indisponible";
+ }
+}
 
-    function saveApi() {
-      const val = document.getElementById("api-input").value.trim().replace(/\/$/, "");
-      if (val.startsWith("http")) {
-        apiUrl = val;
-        localStorage.setItem("korax_api", apiUrl);
-        updateExplorer();
-      }
+document.getElementById("trade-form").addEventListener("submit", async function(event) {
+ event.preventDefault();
+ const message = document.getElementById("trade-message");
+ const side = document.getElementById("trade-side").value;
+ const base = Number(document.getElementById("trade-amount").value);
+ const quote = Number(document.getElementById("trade-quote").value);
+ if (!(base > 0 && quote > 0)) {
+  message.textContent = "Entre deux montants positifs.";
+  return;
+ }
+ message.textContent = "Enregistrement...";
+ try {
+  const response = await fetch(API + "/api/simulation/trade", {
+   method: "POST",
+   headers: {"Content-Type": "application/json"},
+   body: JSON.stringify({side: side, base_amount: base, quote_amount: quote})
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || "Erreur");
+  message.textContent = side + " simulé enregistré · Prix fictif : " +
+   Number(result.simulated_price).toLocaleString("fr-FR");
+  document.getElementById("trade-form").reset();
+  await refreshMarket();
+ } catch (error) {
+  message.textContent = "Erreur : vérifie que l'API du port 5003 fonctionne.";
+ }
+});
+
+async function refreshData(){
+ const status=document.getElementById("status");
+ try{
+  const [b,w]=await Promise.all([
+   fetch(API+"/api/blockchain").then(r=>{if(!r.ok)throw Error();return r.json()}),
+   fetch(API+"/api/wallet-balance").then(r=>{if(!r.ok)throw Error();return r.json()}),
+   fetch(API+"/api/wallet-address").then(r=>{if(!r.ok)throw Error();return r.json()})
+  ]);
+  if(b.error||w.error)throw Error();
+  const fmt=n=>Number(n).toLocaleString("fr-FR");
+  document.getElementById("blocks").textContent=fmt(b.blocks);
+  document.getElementById("available").textContent=fmt(w.available_balance);
+  document.getElementById("wallet-address").value=a.address||"Aucune adresse trouvée";
+  document.getElementById("immature").textContent=fmt(w.immature_rewards);
+  document.getElementById("total").textContent=fmt(w.wallet_total);
+  document.getElementById("hash").textContent=b.bestblockhash||"Non disponible";
+  const pct=Math.max(0,Math.min(100,Number(b.verificationprogress)*100));
+  document.getElementById("progress").textContent=pct.toFixed(2)+" %";
+  document.getElementById("progressbar").style.width=pct+"%";
+  document.getElementById("chain").textContent="Réseau : "+(b.chain||"inconnu");
+  status.textContent="Nœud connecté";
+  document.getElementById("dot").style.background="#55d994";
+  document.getElementById("updated").textContent="Dernière actualisation : "+new Date().toLocaleTimeString("fr-FR");
+ }catch(e){
+  status.textContent="API non joignable";
+  document.getElementById("dot").style.background="#e6a34b";
+  document.getElementById("updated").textContent="Vérifiez que le nœud et l'API sont démarrés.";
+ }
+}
+refreshData();
+refreshMarket();
+setInterval(refreshData,10000);
+setInterval(refreshMarket,10000);
+
+async function refreshOrderBook(){
+  const bids = document.getElementById("order-bids");
+  const asks = document.getElementById("order-asks");
+  const fills = document.getElementById("order-fills");
+  const status = document.getElementById("orderbook-status");
+
+  try {
+    const [bookResponse, fillsResponse] = await Promise.all([
+      fetch(API + "/api/order-book"),
+      fetch(API + "/api/order-fills")
+    ]);
+    if (!bookResponse.ok || !fillsResponse.ok) throw new Error("API indisponible");
+
+    const book = await bookResponse.json();
+    const executions = await fillsResponse.json();
+
+    const renderOrders = (items, emptyText) => items.length
+      ? items.map(o => `<tr><td>${Number(o.price).toLocaleString("fr-FR")}</td><td>${Number(o.amount).toLocaleString("fr-FR")}</td></tr>`).join("")
+      : `<tr><td colspan="2">${emptyText}</td></tr>`;
+
+    bids.innerHTML = renderOrders(book.bids || [], "Aucun ordre d'achat");
+    asks.innerHTML = renderOrders(book.asks || [], "Aucun ordre de vente");
+
+    const rows = executions.fills || [];
+    fills.innerHTML = rows.length
+      ? rows.map(f => `<tr><td>${Number(f.amount).toLocaleString("fr-FR")}</td><td>${Number(f.price).toLocaleString("fr-FR")}</td><td>${Number(f.quote_amount).toLocaleString("fr-FR")}</td></tr>`).join("")
+      : '<tr><td colspan="3">Aucune exécution</td></tr>';
+
+    status.textContent = "Carnet actualisé — simulation uniquement";
+  } catch (error) {
+    status.textContent = "Impossible de charger le carnet : API indisponible";
+  }
+}
+
+
+refreshOrderBook();
+setInterval(refreshOrderBook, 10000);
+</script>
+
+<div id="korax-market-data-status" style="margin:16px 0;padding:12px;border:1px solid #888;border-radius:8px">
+  KORX — Vérification de la source de marché...
+</div>
+<script>
+(async function updateKoraxMarketStatus() {
+  const box = document.getElementById("korax-market-data-status");
+  try {
+    const response = await fetch("http://127.0.0.1:5004/api/market-status");
+    if (!response.ok) throw new Error("API indisponible");
+    const data = await response.json();
+    box.textContent = data.real_market_data_available
+      ? "KORX — Transactions de marché enregistrées : " + data.market_trades
+      : "KORX — Source de marché en préparation : aucune transaction authentique.";
+  } catch (error) {
+    box.textContent = "KORX — API de marché indisponible.";
+  }
+})();
+</script>
+
+
+<section id="korax-external-sources"
+ style="margin:20px 0;padding:16px;border:1px solid #888;border-radius:10px">
+  <h2>Suivi des sources externes</h2>
+  <p id="korax-feed-status">Chargement des statistiques...</p>
+  <div id="korax-source-list"></div>
+  <p style="font-size:12px">
+    Données non authentifiées — aucune connexion externe active.
+  </p>
+</section>
+
+<script>
+(async function loadKoraxSources() {
+  const box = document.getElementById("korax-source-list");
+  const status = document.getElementById("korax-feed-status");
+
+  async function refresh() {
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:5004/api/external-feed-status"
+      );
+      if (!response.ok) throw new Error("API indisponible");
+
+      const data = await response.json();
+      status.textContent =
+        "Total reçu : " + data.records_received +
+        " | Marqué vérifié : " + data.verified_records;
+
+      box.replaceChildren();
+
+      (data.sources || []).forEach(source => {
+        const item = document.createElement("div");
+        item.style.padding = "10px 0";
+        item.style.borderTop = "1px solid #888";
+
+        const title = document.createElement("strong");
+        title.textContent = source.source;
+
+        const details = document.createElement("p");
+        details.textContent =
+          "Reçus : " + source.records_received +
+          " | Vérifiés : " + source.verified_records;
+
+        const last = document.createElement("p");
+        last.textContent =
+          "Dernière réception : " +
+          (source.last_received || "Aucune");
+
+        const connection = document.createElement("p");
+        connection.textContent = source.connected
+          ? "Connexion signalée"
+          : "Non connectée";
+
+        item.append(title, details, last, connection);
+        box.appendChild(item);
+      });
+    } catch (error) {
+      status.textContent = "API indisponible — statistiques non actualisées.";
     }
+  }
 
-    async function updateExplorer() {
-      if (!apiUrl.startsWith("http")) return;
-      try {
-        const res = await fetch(apiUrl + "/api/status");
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const d = await res.json();
-        document.getElementById("status-msg").textContent = "Nœud synchronisé • Actualisé à " + new Date().toLocaleTimeString();
-        document.getElementById("blocks").textContent = "#" + d.blocks;
-        document.getElementById("supply").textContent = d.circulating_supply.toLocaleString() + " / 21 000 000 KORX";
-        document.getElementById("difficulty").textContent = d.difficulty;
-        document.getElementById("hashrate").textContent = Number(d.networkhashps).toFixed(2) + " H/s";
-        document.getElementById("peers").textContent = d.peers;
+  await refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
 
-        document.getElementById("blocks-table").innerHTML = d.recent_blocks.map(b =>
-          `<tr><td><strong>#${b.height}</strong></td><td><code>${b.hash.slice(0,22)}...</code></td><td>${b.tx_count}</td><td>${b.size} o</td><td>${new Date(b.time*1000).toLocaleString()}</td></tr>`
-        ).join("");
 
-        const mined = Math.max(0, d.circulating_supply - 0);
-        const remaining = Math.max(0, d.max_supply - d.circulating_supply);
-        const dataset = [0, mined, remaining];
+<script>
+(async function(){
+ const copyButton = document.getElementById("copy-wallet-address");
+ if(copyButton){
+  copyButton.addEventListener("click", async function(){
+   const address = document.getElementById("wallet-address").value;
+   const status = document.getElementById("wallet-copy-status");
+   try{
+    await navigator.clipboard.writeText(address);
+    status.textContent = "Adresse copiée.";
+   }catch(e){
+    status.textContent = "Copie indisponible dans ce navigateur.";
+   }
+  });
+ }
 
-        if (!chart) {
-          chart = new Chart(document.getElementById("supplyChart"), {
-            type: "bar",
-            data: {
-              labels: ["Offre Minée", "Reste à Miner"],
-              datasets: [{ label: "KORX", data: dataset, backgroundColor: ["#38bdf8", "#22c55e", "#475569"] }]
-            },
-            options: { responsive: true, animation: false, plugins: { legend: { display: false } } }
-          });
-        } else {
-          chart.data.datasets.data = dataset;
-          chart.update();
-        }
-      } catch (err) {
-        document.getElementById("status-msg").textContent = "Nœud hors ligne ou URL API à actualiser (" + err.message + ")";
-      }
-    }
-    updateExplorer();
-    setInterval(updateExplorer, 10000);
-  </script>
+ const body = document.getElementById("wallet-transactions");
+ if(body){
+  try{
+   const response = await fetch("http://127.0.0.1:5004/api/wallet-transactions");
+   if(!response.ok) throw Error("API indisponible");
+   const data = await response.json();
+   body.replaceChildren();
+   if(!data.transactions || data.transactions.length === 0){
+    body.innerHTML = '<tr><td colspan="4">Aucune transaction trouvée.</td></tr>';
+   }else{
+    data.transactions.forEach(item=>{
+     const tr = document.createElement("tr");
+     const date = item.time ? new Date(item.time*1000).toLocaleString("fr-FR") : "—";
+     [date, item.category, Number(item.amount).toLocaleString("fr-FR"), item.confirmations].forEach(value=>{
+      const td = document.createElement("td");
+      td.textContent = value;
+      td.style.padding = "8px 5px";
+      tr.appendChild(td);
+     });
+     body.appendChild(tr);
+    });
+   }
+  }catch(e){
+   body.innerHTML = '<tr><td colspan="4">Historique indisponible.</td></tr>';
+  }
+ }
+})();
+</script>
+
 </body>
 </html>
+q
+
