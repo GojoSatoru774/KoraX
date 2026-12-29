@@ -7,9 +7,9 @@
 - Source code: Bitcoin Core-based codebase
 
 ## 2. Planned tokenomics
-- Maximum supply target: 20,000,000 KORX
-- Planned creator allocation: 5,000,000 KORX
-- Planned mining allocation: 15,000,000 KORX
+- Maximum supply target: 21,000,000 KORX
+- Planned creator allocation: 0 KORX
+- Planned mining allocation: 10 KORX
 - Initial block reward target: 50 KORX
 - Target block interval: 10 minutes
 - Planned halving interval: 210,000 blocks
@@ -38,7 +38,7 @@
 ## 6. Documentation and infrastructure
 - Whitepaper: WHITEPAPER.md
 - Website: https://korax-site.vercel.app
-- GitHub: https://github.com/GojoSatoru774
+- GitHub: https://github.com/KoraXLead
 
 ## 7. Development status
 KoraX remains under development. Planned parameters must not be

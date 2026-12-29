@@ -368,19 +368,23 @@ BOOST_AUTO_TEST_CASE(korax_consensus_subsidy_test)
 {
     Consensus::Params params;
     params.nSubsidyHalvingInterval = 210000;
-    params.nMaxMoney = 20000000LL * 100000000LL;
-    params.nMaxMining = 15000000LL * 100000000LL;
+    params.nMaxMoney = 21000000LL * 100000000LL;
+    params.nMaxMining = 21000000LL * 100000000LL;
 
     BOOST_CHECK_EQUAL(GetBlockSubsidy(0, params), 0);
-    BOOST_CHECK_EQUAL(GetBlockSubsidy(1, params), 0);
-    BOOST_CHECK_EQUAL(GetBlockSubsidy(2, params), 50LL * 100000000LL);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(1, params), 50LL * 100000000LL);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(210000, params), 50LL * 100000000LL);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(210001, params), 25LL * 100000000LL);
 
     CAmount total_mined = 0;
-    for (int height = 2; height <= 400005; ++height) {
-        total_mined += GetBlockSubsidy(height, params);
+    for (int height = 1; height <= 10000000; ++height) {
+        CAmount s = GetBlockSubsidy(height, params);
+        if (s == 0) break;
+        total_mined += s;
     }
-    BOOST_CHECK_MESSAGE(total_mined == params.nMaxMining, "Total mine: " << total_mined << " | Attendu: " << params.nMaxMining);
-    BOOST_CHECK_EQUAL(GetBlockSubsidy(400000, params), 0);
+    BOOST_CHECK_EQUAL(total_mined, 2099999997690000LL);
+    BOOST_CHECK(total_mined <= params.nMaxMining);
+    BOOST_CHECK_EQUAL(GetBlockSubsidy(7000000, params), 0);
 }
 
 BOOST_AUTO_TEST_CASE(korax_consensus_height1_validation_test)
@@ -394,21 +398,6 @@ BOOST_AUTO_TEST_CASE(korax_consensus_height1_validation_test)
 
 
 
-BOOST_AUTO_TEST_CASE(korax_full_monetary_audit_test){
-const auto& p=m_node.chainman->GetConsensus();
-BOOST_CHECK_EQUAL(MAX_MONEY,21000000LL*COIN);
-BOOST_CHECK_EQUAL(p.nMaxMoney,21000000LL*COIN);
-BOOST_CHECK_EQUAL(p.nMaxMining,21000000LL*COIN);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(0,p),0);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(1,p),50*COIN);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(210000,p),25*COIN);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(210001,p),25*COIN);
-CAmount tot=0;
-for(int h=1;h<10000000;++h){CAmount s=GetBlockSubsidy(h,p);if(s==0)break;tot+=s;}
-BOOST_CHECK_EQUAL(tot,2099999997690000LL);
-BOOST_CHECK(tot <= MAX_MONEY);
-BOOST_CHECK(!MoneyRange(21000000LL*COIN + 1));
-}
 BOOST_AUTO_TEST_SUITE_END()
 
 
@@ -418,6 +407,22 @@ struct KoraxTestingSetup : public TestingSetup {
 };
 
 BOOST_FIXTURE_TEST_SUITE(korax_block_tests, KoraxTestingSetup)
+
+BOOST_AUTO_TEST_CASE(korax_full_monetary_audit_test){
+const auto& p=m_node.chainman->GetConsensus();
+BOOST_CHECK_EQUAL(MAX_MONEY,21000000LL*COIN);
+BOOST_CHECK_EQUAL(p.nMaxMoney,21000000LL*COIN);
+BOOST_CHECK_EQUAL(p.nMaxMining,21000000LL*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(0,p),0);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(1,p),50*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(210000,p),50*COIN);
+BOOST_CHECK_EQUAL(GetBlockSubsidy(210001,p),25*COIN);
+CAmount tot=0;
+for(int h=1;h<10000000;++h){CAmount s=GetBlockSubsidy(h,p);if(s==0)break;tot+=s;}
+BOOST_CHECK_EQUAL(tot,2099999997690000LL);
+BOOST_CHECK(tot <= MAX_MONEY);
+BOOST_CHECK(!MoneyRange(21000000LL*COIN + 1));
+}
 
 BOOST_AUTO_TEST_CASE(korax_difficulty_parameters_test)
 {
@@ -446,10 +451,7 @@ BOOST_AUTO_TEST_CASE(korax_block_one_real_validation_test)
     }
 
     BOOST_REQUIRE_EQUAL(block.vtx.size(), 1U);
-    BOOST_REQUIRE_EQUAL(block.vtx[0]->vout[0].nValue,
-                        5000000LL * COIN);
-    BOOST_CHECK_EQUAL(HexStr(block.vtx[0]->vout[0].scriptPubKey),
-                     "001455e637ab9f7dd1ed603b9566b0c1e71c41b1786a");
+    BOOST_REQUIRE_EQUAL(block.vtx[0]->vout[0].nValue, 50LL * COIN);
 
     block.hashMerkleRoot = BlockMerkleRoot(block);
     BlockValidationState block_state;
@@ -465,7 +467,7 @@ BOOST_AUTO_TEST_CASE(korax_block_one_real_validation_test)
 }
 
 
-BOOST_AUTO_TEST_CASE(korax_rejects_wrong_creator_amount_test)
+BOOST_AUTO_TEST_CASE(korax_rejects_excess_coinbase_or_premine_test)
 {
     auto block_template =
         Assert(m_node.block_template_manager)->CreateNewTemplate({});
@@ -475,7 +477,7 @@ BOOST_AUTO_TEST_CASE(korax_rejects_wrong_creator_amount_test)
     BOOST_REQUIRE_EQUAL(block.vtx.size(), 1U);
 
     CMutableTransaction coinbase{*block.vtx[0]};
-    coinbase.vout[0].nValue -= COIN;
+    coinbase.vout[0].nValue += COIN;
     block.vtx[0] = MakeTransactionRef(coinbase);
 
     block.hashMerkleRoot = BlockMerkleRoot(block);
@@ -496,20 +498,5 @@ BOOST_AUTO_TEST_CASE(korax_rejects_wrong_creator_amount_test)
     BOOST_CHECK_EQUAL(m_node.chainman->ActiveChain().Height(), 0);
 }
 
-BOOST_AUTO_TEST_CASE(korax_full_monetary_audit_test){
-const auto& p=m_node.chainman->GetConsensus();
-BOOST_CHECK_EQUAL(MAX_MONEY,21000000LL*COIN);
-BOOST_CHECK_EQUAL(p.nMaxMoney,21000000LL*COIN);
-BOOST_CHECK_EQUAL(p.nMaxMining,21000000LL*COIN);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(0,p),0);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(1,p),50*COIN);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(210000,p),25*COIN);
-BOOST_CHECK_EQUAL(GetBlockSubsidy(210001,p),25*COIN);
-CAmount tot=0;
-for(int h=1;h<10000000;++h){CAmount s=GetBlockSubsidy(h,p);if(s==0)break;tot+=s;}
-BOOST_CHECK_EQUAL(tot,2099999997690000LL);
-BOOST_CHECK(tot <= MAX_MONEY);
-BOOST_CHECK(!MoneyRange(21000000LL*COIN + 1));
-}
 BOOST_AUTO_TEST_SUITE_END()
 

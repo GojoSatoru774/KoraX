@@ -178,16 +178,9 @@ std::unique_ptr<CBlockTemplate> BlockAssembler::CreateNewBlock()
 
     // Add an output that spends the full coinbase reward.
     coinbaseTx.vout.resize(1);
-    if (nHeight == 1) {
-        const auto creator_script = ParseHex("001455e637ab9f7dd1ed603b9566b0c1e71c41b1786a");
-        coinbaseTx.vout[0].scriptPubKey.insert(
-            coinbaseTx.vout[0].scriptPubKey.end(),
-            creator_script.begin(), creator_script.end());
-    } else {
-        coinbaseTx.vout[0].scriptPubKey = m_options.coinbase_output_script;
-    }
-    // Block subsidy + fees
-    const CAmount block_reward{nHeight == 1 ? 5000000LL * COIN : nFees + GetBlockSubsidy(nHeight, chainparams.GetConsensus())};
+    coinbaseTx.vout[0].scriptPubKey = m_options.coinbase_output_script;
+    // Block subsidy + fees (fair launch from block 1, 0 creator allocation)
+    const CAmount block_reward{nFees + GetBlockSubsidy(nHeight, chainparams.GetConsensus())};
     coinbaseTx.vout[0].nValue = block_reward;
     coinbase_tx.block_reward_remaining = block_reward;
 
