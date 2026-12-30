@@ -17,7 +17,7 @@ cmake -B build && cmake --build build -j\$(nproc)
 chain=korax
 server=1
 listen=1
-port=38333
+port=28333
 rpcport=28332
 fallbackfee=0.0001
 ```

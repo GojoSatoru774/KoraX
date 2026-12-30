@@ -1,0 +1,25 @@
+# Configuration allégée d'un nœud externe KoraX (KORX) - Android / Termux
+# Optimisée pour limiter la consommation RAM sur smartphone
+
+chain=korax
+server=1
+daemon=1
+listen=1
+port=28333
+
+# Sécurité RPC stricte (localhost uniquement)
+rpcbind=127.0.0.1
+rpcallowip=127.0.0.1
+rpcport=28332
+
+# Limites mémoire Android
+dbcache=32
+maxmempool=16
+maxconnections=16
+
+# Connexion manuelle aux pairs actifs
+dnsseed=0
+listenonion=0
+# addnode=<ADRESSE_IP_DU_PAIR>:28333
+
+fallbackfee=0.0001

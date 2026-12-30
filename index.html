@@ -1,543 +1,154 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KoraX Network | Dashboard</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KoraX (KORX) — Blockchain Indépendante Proof-of-Work</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#edf3ff;font-family:Arial,sans-serif}
-header{height:78px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d2a40;background:#0b1322}
-.brand{display:flex;align-items:center;gap:13px}
-.logo{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#398cff,#1554d1);display:grid;place-items:center;font-size:25px;font-weight:bold}
-h1{font-size:21px;margin:0}
-.brand p{margin:4px 0;color:#8295b5;font-size:11px}
-nav{color:#9aacca;font-size:13px}
-main{max-width:1150px;margin:38px auto;padding:0 22px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-h2{font-size:27px;margin:0 0 8px}
-.subtitle{color:#91a2bd;font-size:13px;margin:0}
-.status{display:inline-flex;align-items:center;gap:8px;background:#153a2c;color:#72e6aa;border:1px solid #245a43;border-radius:30px;padding:10px 15px;font-size:12px}
-.dot{width:8px;height:8px;background:#55d994;border-radius:50%}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:27px}
-.card{background:linear-gradient(145deg,#121e31,#0e1727);border:1px solid #263750;border-radius:16px;padding:22px;min-width:0}
-.card p{color:#91a2bd;font-size:13px;margin:0 0 17px}
-.value{font-size:27px;font-weight:bold;overflow-wrap:anywhere}
-.unit{font-size:12px;color:#9aacca;font-weight:normal}
-.small{font-size:11px;color:#8295b5;margin-top:10px}
-.section{margin-top:20px}
-.section-title{font-size:17px;margin:0 0 14px}
-.block{font-size:12px;color:#b5ccf3;line-height:1.8;overflow-wrap:anywhere}
-.progress-track{height:9px;background:#263750;border-radius:10px;overflow:hidden;margin-top:15px}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#2878ff,#53b8ff);border-radius:10px}
-.market{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.market strong{font-size:19px}
-.market span{font-size:12px;color:#91a2bd}
-button{background:#2878ff;color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;cursor:pointer}
-button:hover{background:#438aff}
-.warning{color:#e8bd75;font-size:12px;line-height:1.7;margin-top:18px}
-footer{text-align:center;color:#71819b;font-size:11px;padding:35px}
-@media(max-width:600px){header{padding:0 18px}nav{display:none}main{margin:27px auto}.value{font-size:24px}}
+:root{--bg:#0b0f17;--card:#131a26;--bdr:#222d42;--txt:#e6edf7;--mut:#8b9bb4;--acc:#00d4ff;--ok:#10b981;--warn:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);line-height:1.6}
+header{background:#0f1520;border-bottom:1px solid var(--bdr);padding:14px 20px;position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-weight:800;font-size:1.3rem;color:var(--acc)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{background:transparent;border:1px solid var(--bdr);color:var(--txt);padding:6px 10px;border-radius:6px;cursor:pointer;font-size:.82rem}
+nav button.active,nav button:hover{background:var(--acc);color:#000;font-weight:600}
+main{max-width:1100px;margin:20px auto;padding:0 16px}
+section{display:none}section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{font-size:.85rem;color:var(--mut);margin-bottom:6px;text-transform:uppercase}
+.val{font-size:1.3rem;font-weight:700;color:#fff;word-break:break-all}
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:.75rem;font-weight:600;background:#1e293b;color:var(--acc)}
+.badge.ok{background:rgba(16,185,129,.15);color:var(--ok)}.badge.warn{background:rgba(245,158,11,.15);color:var(--warn)}
+pre{background:#070a10;border:1px solid var(--bdr);padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem;color:#a5f3fc;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+th,td{border-bottom:1px solid var(--bdr);padding:8px;text-align:left}th{color:var(--mut)}
+input{background:#070a10;border:1px solid var(--bdr);color:#fff;padding:7px 10px;border-radius:6px;width:100%;max-width:340px}
+.btn{background:var(--acc);color:#000;border:none;padding:7px 12px;border-radius:6px;font-weight:700;cursor:pointer}
+footer{text-align:center;padding:20px;color:var(--mut);font-size:.82rem;border-top:1px solid var(--bdr);margin-top:30px}
 </style>
 </head>
 <body>
-<!-- KORAX_REAL_RPC_PANEL -->
-<section id="korax-real-network" style="max-width:1100px;margin:20px auto;padding:20px;border:1px solid #10b981;border-radius:12px;background:#0b1220;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:16px;">
-    <div>
-      <span style="background:#10b981;color:#022c22;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;">DONNÉES BLOCKCHAIN RÉELLES (RPC)</span>
-      <h2 style="margin:8px 0 0 0;font-size:20px;">État du Réseau Principal KoraX (KORX)</h2>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <input id="korax-rpc-endpoint" type="text" value="https://promoting-email-visible-missed.trycloudflare.com/api/status" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:13px;width:250px;" title="URL du pont RPC KoraX">
-      <button onclick="fetchKoraXRealStatus()" style="background:#10b981;color:#022c22;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;">Actualiser</button>
-    </div>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
-      <div style="font-size:12px;color:#94a3b8;">État du Nœud & Sync</div>
-      <div id="krx-node-status" style="font-size:16px;font-weight:700;margin-top:4px;color:#38bdf8;">Chargement...</div>
-    </div>
-    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
-      <div style="font-size:12px;color:#94a3b8;">Hauteur de la Blockchain</div>
-      <div id="krx-height" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
-    </div>
-    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
-      <div style="font-size:12px;color:#94a3b8;">Offre Réellement Émise</div>
-      <div id="krx-supply" style="font-size:16px;font-weight:700;margin-top:4px;color:#10b981;">--</div>
-    </div>
-    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
-      <div style="font-size:12px;color:#94a3b8;">Récompense par Bloc</div>
-      <div id="krx-reward" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
-    </div>
-    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
-      <div style="font-size:12px;color:#94a3b8;">Transactions Vérifiées</div>
-      <div id="krx-txs" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
-    </div>
-    <div style="background:#0f172a;padding:12px;border-radius:8px;border:1px solid #1e293b;">
-      <div style="font-size:12px;color:#94a3b8;">Connexions P2P</div>
-      <div id="krx-peers" style="font-size:16px;font-weight:700;margin-top:4px;">--</div>
-    </div>
-  </div>
-  <div style="margin-top:12px;background:#0f172a;padding:10px 12px;border-radius:8px;border:1px solid #1e293b;font-size:12px;color:#94a3b8;word-break:break-all;">
-    <strong>Dernier Bloc Hash :</strong> <span id="krx-besthash" style="color:#e2e8f0;font-family:monospace;">--</span>
-  </div>
-  <p style="margin:10px 0 0 0;font-size:11px;color:#64748b;">
-    Note : Cette section affiche uniquement les données vérifiées issues du nœud RPC KoraX (sans aucune donnée privée de portefeuille ni cotation fictive). Toute module de marché ou graphique situé plus bas relève d'un environnement de test séparé.
-  </p>
-</section>
-<script>
-async function fetchKoraXRealStatus() {
-  const input = document.getElementById('korax-rpc-endpoint');
-  const url = (input && input.value.trim()) ? input.value.trim() : 'https://promoting-email-visible-missed.trycloudflare.com/api/status';
-  try {
-    const res = await fetch(url);
-    const d = await res.json();
-    document.getElementById('krx-node-status').textContent = (d.etat_noeud || 'INCONNU') + ' (' + (d.synchronisation ?? 0) + '% sync)';
-    document.getElementById('krx-height').textContent = (d.hauteur ?? 0) + ' / ' + (d.headers ?? 0) + ' blocs';
-    document.getElementById('krx-supply').textContent = (d.offre_emise_korx ?? 0).toLocaleString('fr-FR') + ' / ' + (d.offre_max_korx ?? 21000000).toLocaleString('fr-FR') + ' KORX';
-    document.getElementById('krx-reward').textContent = (d.recompense_bloc_actuelle ?? 0) + ' KORX';
-    document.getElementById('krx-txs').textContent = d.transactions_verifiees ?? 0;
-    document.getElementById('krx-peers').textContent = d.connexions_p2p ?? 0;
-    document.getElementById('krx-besthash').textContent = d.dernier_bloc_hash || '--';
-  } catch (e) {
-    document.getElementById('krx-node-status').textContent = 'HORS_LIGNE (Nœud local non joint)';
-  }
-}
-document.addEventListener('DOMContentLoaded', fetchKoraXRealStatus);
-setInterval(fetchKoraXRealStatus, 15000);
-</script>
-
-<p><a href="/KORAX_TECHNICAL_PROFILE.md" target="_blank" rel="noopener">Consulter le profil technique KoraX</a></p>
-<p><a href="/tv-chart.html" style="display:inline-block;padding:10px 16px;background:#243342;color:white;border-radius:8px;text-decoration:none;">Ouvrir le graphique KORX</a></p>
 <header>
- <div class="brand">
-  <div class="logo">K</div>
-  <div><h1>KoraX Network</h1><p>BLOCKCHAIN DASHBOARD</p></div>
- </div>
- <nav>NETWORK &nbsp; · &nbsp; EXPLORER &nbsp; · &nbsp; WALLET</nav>
+  <div class="logo">KORAX (KORX)</div>
+  <nav>
+    <button class="active" onclick="tab('accueil',this)">Accueil</button>
+    <button onclick="tab('mining',this)">Mining</button>
+    <button onclick="tab('explorer',this)">Explorer</button>
+    <button onclick="tab('nodes',this)">Nodes</button>
+    <button onclick="tab('wallet',this)">Wallet</button>
+    <button onclick="tab('tokenomics',this)">Tokenomics</button>
+    <button onclick="tab('docs',this)">Docs & DL</button>
+    <button onclick="tab('roadmap',this)">Roadmap</button>
+    <button onclick="tab('cotation',this)">Cotation & FAQ</button>
+  </nav>
 </header>
 <main>
- <div class="top">
-  <div><h2>Network overview</h2><p class="subtitle">Vue d'ensemble de votre nœud KoraX</p></div>
-  <div class="status"><span class="dot" id="dot"></span><span id="status">Connexion en cours...</span></div>
- </div>
-
- <div class="grid">
-  <div class="card"><p>Hauteur blockchain</p><div class="value" id="blocks">—</div><div class="small">Blocs enregistrés</div></div>
-  <div class="card"><p>Solde disponible</p><div class="value" id="available">—</div><div class="small">KORX · Portefeuille connecté</div></div>
-  <div class="card"><p>Récompenses immatures</p><div class="value" id="immature">—</div><div class="small">KORX · En attente de maturité</div></div>
-  <div class="card"><p>Total du portefeuille</p><div class="value" id="total">—</div><div class="small">Solde disponible + récompenses immatures</div></div>
- </div>
-
- <div class="card section">
-  
- <div class="card section" id="korax-wallet">
-  <h3 class="section-title">KoraX Wallet — Adresse de réception</h3>
-  <p class="small">Adresse publique du portefeuille korax_creator</p>
-  <input id="wallet-address" type="text" readonly value="Chargement..." style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px">
-  <button type="button" id="copy-wallet-address" style="margin-top:10px">Copier mon adresse</button>
-  <p id="wallet-copy-status" class="small"></p>
-  <h3 style="margin-top:22px">Transactions du portefeuille</h3>
-  <div style="overflow-x:auto">
-   <table style="width:100%;text-align:left;border-collapse:collapse">
-    <thead><tr><th>Date</th><th>Type</th><th>Montant KORX</th><th>Confirmations</th></tr></thead>
-    <tbody id="wallet-transactions"><tr><td colspan="4">Chargement...</td></tr></tbody>
-   </table>
+  <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+    <div><span id="net-status" class="badge warn">Hors ligne</span> <span style="font-size:.8rem;color:var(--mut)">API : <code id="api-url-lbl">non configurée</code></span></div>
+    <div><input id="api-input" placeholder="https://trycloudflare.com"> <button class="btn" onclick="setApi()">Connecter</button></div>
   </div>
-  <p class="small">Réseau local KoraX de développement. Aucun dépôt réel.</p>
- </div>
-
-  <h3 class="section-title">État de la blockchain</h3>
-  <p>Dernier bloc enregistré</p>
-  <div class="block" id="hash">Chargement...</div>
-  <p style="margin-top:23px">Progression de vérification</p>
-  <div class="value" id="progress">—</div>
-  <div class="progress-track"><div class="progress-fill" id="progressbar"></div></div>
-  <div class="small" id="chain">Réseau : en attente</div>
- </div>
-
- <div class="card section market" style="display:block">
-  <h3>Marché KORX</h3>
-  <p id="market-status">Aucune transaction de marché enregistrée</p>
-  <div style="width:100%;height:220px;margin-top:15px">
-    <svg viewBox="0 0 600 220" width="100%" height="220">
-<g stroke="#26364f" stroke-width="1" fill="none">
-<path d="M45 20 V180 H580"/>
-<path d="M45 60 H580 M45 100 H580 M45 140 H580" stroke-dasharray="4 5"/>
-</g>
-<polyline id="market-line" points="" fill="none" stroke="#55d994" stroke-width="3"/>
-<g id="market-dots"></g>
-<text id="market-empty" x="300" y="105" fill="#91a4bd" text-anchor="middle" font-size="16">En attente des premières transactions</text>
-</svg>
-  </div>
-  <h3 style="margin-top:25px">Nouvelle transaction simulée</h3>
-  <form id="trade-form" style="display:grid;gap:12px;margin-top:15px">
-    <label>Type de transaction
-      <select id="trade-side">
-        <option value="ACHAT">ACHAT simulé</option>
-        <option value="VENTE">VENTE simulée</option>
-      </select>
-    </label>
-    <label>Quantité de KORX
-      <input id="trade-amount" type="number" min="0.000001" step="any" required placeholder="Ex. 10">
-    </label>
-    <label>Montant fictif
-      <input id="trade-quote" type="number" min="0.000001" step="any" required placeholder="Ex. 5">
-    </label>
-    <button type="submit">Enregistrer la simulation</button>
-    <p id="trade-message" class="small">Simulation uniquement, aucun transfert réel.</p>
-  </form>
-  <h3 style="margin-top:25px">Historique des transactions</h3>
-  <div style="overflow-x:auto">
-   <table style="width:100%;border-collapse:collapse;text-align:left">
-    <thead>
-     <tr>
-      <th>Type</th><th>Quantité</th><th>Prix</th><th>Montant</th><th>Date</th>
-     </tr>
-    </thead>
-    <tbody id="market-history"></tbody>
-   </table>
-  </div>
-  <p class="small">Aucune cotation publique disponible pour le moment.</p>
-</div>  
-
- <div 	 
-class="top section">
-  <span class="small" id="updated">En attente des données...</span>
-  <button onclick="refreshData()">Actualiser les données</button>
- </div>
- <div class="warning" id="warning">Prototype de développement : les soldes affichés concernent uniquement le portefeuille local. Ils ne représentent pas l'offre totale ni une cotation publique de KORX.</div>
+  <section id="accueil" class="active">
+    <h1>Blockchain Indépendante KoraX (KORX)</h1>
+    <p style="color:var(--mut);margin:6px 0 14px">Réseau Proof-of-Work SHA-256d open-source dérivé de Bitcoin Core, sans pré-minage ni allocation créateur.</p>
+    <div class="grid">
+      <div class="card"><h3>Hauteur Blockchain</h3><div class="val" id="s-blocks">--</div></div>
+      <div class="card"><h3>Offre Émise</h3><div class="val" id="s-issued">--</div></div>
+      <div class="card"><h3>Offre en Circulation</h3><div class="val" id="s-circ">--</div></div>
+      <div class="card"><h3>Pairs P2P</h3><div class="val" id="s-peers">--</div></div>
+    </div>
+    <div class="card"><h3>Paramètres Réseau</h3><table>
+      <tr><td>Symbole</td><td><strong>KORX</strong></td><td>Port P2P</td><td><strong>28333</strong></td></tr>
+      <tr><td>Offre Max</td><td><strong>21 000 000 KORX</strong></td><td>Allocation Créateur</td><td><strong>0 KORX</strong></td></tr>
+      <tr><td>Récompense</td><td>50 KORX / bloc</td><td>Halving</td><td>210 000 blocs</td></tr>
+    </table><p style="font-size:.8rem;color:var(--mut)">Genesis : <code>00009694264733aaa603999e1013c735a166e05bfb43b356ac498c6b7efab0ab</code></p></div>
+  </section>
+  <section id="mining">
+    <h2>Espace Mineurs KoraX</h2>
+    <div class="grid">
+      <div class="card"><h3>Récompense</h3><div class="val">50 KORX</div></div>
+      <div class="card"><h3>Difficulté</h3><div class="val" id="m-diff">--</div></div>
+      <div class="card"><h3>Bloc Actuel</h3><div class="val" id="m-height">--</div></div>
+    </div>
+    <div class="card"><h3>Commandes de Minage</h3><pre>git clone -b korax https://github.com ~/korax-src && cd ~/korax-src
+cmake -B build -DBUILD_GUI=OFF -DBUILD_TESTS=OFF && cmake --build build -j2
+mkdir -p ~/.korax && printf "chain=korax\nserver=1\ndaemon=1\nlisten=1\nport=28333\nrpcbind=127.0.0.1\nrpcallowip=127.0.0.1\ndnsseed=0\n" > ~/.korax/bitcoin.conf
+~/korax-src/build/bin/bitcoind -chain=korax -datadir="$HOME/.korax" -daemon
+~/korax-src/build/bin/bitcoin-cli -chain=korax -datadir="$HOME/.korax" createwallet "miner"
+ADDR=$(~/korax-src/build/bin/bitcoin-cli -chain=korax -datadir="$HOME/.korax" getnewaddress)
+~/korax-src/build/bin/bitcoin-cli -chain=korax -datadir="$HOME/.korax" generatetoaddress 1 "$ADDR"</pre></div>
+  </section>
+  <section id="explorer">
+    <h2>Explorateur Temps Réel</h2>
+    <div style="margin:10px 0"><input id="tx-search" placeholder="TXID ou hauteur de bloc..."> <button class="btn" onclick="searchChain()">Chercher</button></div>
+    <pre id="search-res" style="display:none"></pre>
+    <div class="card"><table><thead><tr><th>Hauteur</th><th>Hash</th><th>TX</th><th>Difficulté</th></tr></thead><tbody id="blocks-tbl"><tr><td colspan="4">En attente RPC...</td></tr></tbody></table></div>
+  </section>
+  <section id="nodes">
+    <h2>Nodes P2P</h2>
+    <div class="card"><h3>Dernier Hash Vérifié</h3><div class="val" style="font-size:1rem" id="n-besthash">--</div>
+    <pre>bitcoin-cli -chain=korax -datadir="$HOME/.korax" addnode "&lt;IP_PAIR&gt;:28333" "onetry"</pre></div>
+  </section>
+  <section id="wallet">
+    <h2>Portefeuille & Sauvegarde</h2>
+    <div class="card"><pre>bitcoin-cli -chain=korax -datadir="$HOME/.korax" getnewaddress
+bitcoin-cli -chain=korax -datadir="$HOME/.korax" backupwallet "$HOME/korax_wallet_backup.dat"
+bitcoin-cli -chain=korax -datadir="$HOME/.korax" sendtoaddress "korax1..." 10</pre></div>
+  </section>
+  <section id="tokenomics">
+    <h2>Tokenomics (21 000 000 KORX)</h2>
+    <div class="card"><table>
+      <tr><th>Indicateur</th><th>Valeur</th></tr>
+      <tr><td>Offre Maximale</td><td>21 000 000 KORX (0 % pré-minage)</td></tr>
+      <tr><td>Offre Émise</td><td id="t-issued">--</td></tr>
+      <tr><td>Offre en Circulation</td><td id="t-circ">--</td></tr>
+    </table></div>
+  </section>
+  <section id="docs">
+    <h2>Téléchargements & Guides</h2>
+    <div class="card"><p>Code source & Kit opérateur externe : <a href="https://github.com" target="_blank" style="color:var(--acc)">https://github.com</a> (branche <code>korax</code>, port P2P <code>28333</code>).</p></div>
+  </section>
+  <section id="roadmap">
+    <h2>Roadmap</h2>
+    <div class="card"><table>
+      <tr><td>Phase 1-2</td><td>Consensus PoW, Genesis, 11 nœuds locaux, minage P2P port 28333</td><td><span class="badge ok">Réalisé</span></td></tr>
+      <tr><td>Phase 3</td><td>Portail web, explorateur, API lecture seule et kit opérateur externe</td><td><span class="badge ok">En cours</span></td></tr>
+      <tr><td>Phase 4-5</td><td>Nœuds communautaires externes, DNS Seeds et dossiers de cotation</td><td><span class="badge warn">À venir</span></td></tr>
+    </table></div>
+  </section>
+  <section id="cotation">
+    <h2>Cotation & FAQ</h2>
+    <div class="card"><p><strong>Statut :</strong> Aucune cotation active à ce jour. Aucun prix ni volume fictif n'est affiché.</p>
+    <p style="margin-top:8px"><strong>FAQ :</strong> Port P2P à ouvrir : <code>28333</code>. Ne jamais exposer le RPC (<code>28332</code>).</p></div>
+  </section>
 </main>
-<footer>KoraX Network · Prototype de développement</footer>
-
-<section id="korax-orderbook" style="margin:24px 0;padding:16px;border:1px solid #444;border-radius:12px;">
-  <h2>Carnet d'ordres KORX</h2>
-  <p>Mode : SIMULATION UNIQUEMENT — KORX / unité fictive</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
-    <div>
-      <h3>ACHATS</h3>
-      <table style="width:100%;text-align:left;">
-        <thead><tr><th>Prix</th><th>Quantité</th></tr></thead>
-        <tbody id="order-bids"><tr><td colspan="2">Chargement…</td></tr></tbody>
-      </table>
-    </div>
-    <div>
-      <h3>VENTES</h3>
-      <table style="width:100%;text-align:left;">
-        <thead><tr><th>Prix</th><th>Quantité</th></tr></thead>
-        <tbody id="order-asks"><tr><td colspan="2">Chargement…</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-  <h3>Dernières exécutions</h3>
-  <div style="overflow-x:auto;">
-    <table style="width:100%;text-align:left;">
-      <thead><tr><th>Quantité</th><th>Prix</th><th>Total fictif</th></tr></thead>
-      <tbody id="order-fills"><tr><td colspan="3">Chargement…</td></tr></tbody>
-    </table>
-  </div>
-  <p id="orderbook-status" aria-live="polite">Chargement du carnet…</p>
-</section>
+<footer>KoraX (KORX) Open-Source — RPC strictement isolé</footer>
 <script>
-const API="http://127.0.0.1:5004";
-async function refreshMarket(){
- const status=document.getElementById("market-status");
- const line=document.getElementById("market-line");
- const dots=document.getElementById("market-dots");
- const empty=document.getElementById("market-empty");
- const historyBody=document.getElementById("market-history");
- try{
-  const r=await fetch(API+"/api/simulation-history");
-  if(!r.ok) throw Error();
-  const data=await r.json();
-  const trades=(data.trades||[]).filter(t=>Number.isFinite(Number(t.price)) && Number(t.price)>0);
-  dots.replaceChildren();
-  historyBody.replaceChildren();
-  if(!trades.length){
-   line.setAttribute("points","");
-   empty.style.display="block";
-   status.textContent="Aucune transaction de marché enregistrée";
-   return;
-  }
-  empty.style.display="none";
-  const prices=trades.map(t=>Number(t.price));
-  const min=Math.min(...prices), max=Math.max(...prices);
-  const range=max-min || 1;
-  const points=prices.map((price,i)=>{
-   const x=45+535*i/Math.max(1,prices.length-1);
-   const y=160-(price-min)/range*120;
-   return `${x},${y}`;
-  });
-  line.setAttribute("points",points.join(" "));
-  const ns="http://www.w3.org/2000/svg";
-  points.forEach(point=>{
-   const [x,y]=point.split(",");
-   const c=document.createElementNS(ns,"circle");
-   c.setAttribute("cx",x);
-   c.setAttribute("cy",y);
-   c.setAttribute("r","4");
-   c.setAttribute("fill","#55d994");
-   dots.appendChild(c);
-  });
-  const last=trades[trades.length-1];
-  trades.slice().reverse().forEach(t=>{
-   const tr=document.createElement("tr");
-   const values=[
-    t.side || "ACHAT",
-    Number(t.base_amount).toLocaleString("fr-FR"),
-    Number(t.price).toLocaleString("fr-FR"),
-    Number(t.quote_amount).toLocaleString("fr-FR"),
-    t.executed_at ? new Date(t.executed_at).toLocaleString("fr-FR") : "—"
-   ];
-   values.forEach(value=>{
-    const td=document.createElement("td");
-    td.textContent=value;
-    td.style.padding="9px 6px";
-    td.style.borderBottom="1px solid #26364f";
-    tr.appendChild(td);
-   });
-   historyBody.appendChild(tr);
-  });
-  status.textContent=trades.length+" transaction(s) · Dernier prix : "+Number(last.price).toLocaleString("fr-FR")+" unité(s) fictive(s) par KORX";
- }catch(e){
-  status.textContent="Historique du marché indisponible";
- }
-}
-
-document.getElementById("trade-form").addEventListener("submit", async function(event) {
- event.preventDefault();
- const message = document.getElementById("trade-message");
- const side = document.getElementById("trade-side").value;
- const base = Number(document.getElementById("trade-amount").value);
- const quote = Number(document.getElementById("trade-quote").value);
- if (!(base > 0 && quote > 0)) {
-  message.textContent = "Entre deux montants positifs.";
-  return;
- }
- message.textContent = "Enregistrement...";
- try {
-  const response = await fetch(API + "/api/simulation/trade", {
-   method: "POST",
-   headers: {"Content-Type": "application/json"},
-   body: JSON.stringify({side: side, base_amount: base, quote_amount: quote})
-  });
-  const result = await response.json();
-  if (!response.ok) throw Error(result.error || "Erreur");
-  message.textContent = side + " simulé enregistré · Prix fictif : " +
-   Number(result.simulated_price).toLocaleString("fr-FR");
-  document.getElementById("trade-form").reset();
-  await refreshMarket();
- } catch (error) {
-  message.textContent = "Erreur : vérifie que l'API du port 5003 fonctionne.";
- }
-});
-
-async function refreshData(){
- const status=document.getElementById("status");
- try{
-  const [b,w]=await Promise.all([
-   fetch(API+"/api/blockchain").then(r=>{if(!r.ok)throw Error();return r.json()}),
-   fetch(API+"/api/wallet-balance").then(r=>{if(!r.ok)throw Error();return r.json()}),
-   fetch(API+"/api/wallet-address").then(r=>{if(!r.ok)throw Error();return r.json()})
-  ]);
-  if(b.error||w.error)throw Error();
-  const fmt=n=>Number(n).toLocaleString("fr-FR");
-  document.getElementById("blocks").textContent=fmt(b.blocks);
-  document.getElementById("available").textContent=fmt(w.available_balance);
-  document.getElementById("wallet-address").value=a.address||"Aucune adresse trouvée";
-  document.getElementById("immature").textContent=fmt(w.immature_rewards);
-  document.getElementById("total").textContent=fmt(w.wallet_total);
-  document.getElementById("hash").textContent=b.bestblockhash||"Non disponible";
-  const pct=Math.max(0,Math.min(100,Number(b.verificationprogress)*100));
-  document.getElementById("progress").textContent=pct.toFixed(2)+" %";
-  document.getElementById("progressbar").style.width=pct+"%";
-  document.getElementById("chain").textContent="Réseau : "+(b.chain||"inconnu");
-  status.textContent="Nœud connecté";
-  document.getElementById("dot").style.background="#55d994";
-  document.getElementById("updated").textContent="Dernière actualisation : "+new Date().toLocaleTimeString("fr-FR");
- }catch(e){
-  status.textContent="API non joignable";
-  document.getElementById("dot").style.background="#e6a34b";
-  document.getElementById("updated").textContent="Vérifiez que le nœud et l'API sont démarrés.";
- }
-}
-refreshData();
-refreshMarket();
-setInterval(refreshData,10000);
-setInterval(refreshMarket,10000);
-
-async function refreshOrderBook(){
-  const bids = document.getElementById("order-bids");
-  const asks = document.getElementById("order-asks");
-  const fills = document.getElementById("order-fills");
-  const status = document.getElementById("orderbook-status");
-
-  try {
-    const [bookResponse, fillsResponse] = await Promise.all([
-      fetch(API + "/api/order-book"),
-      fetch(API + "/api/order-fills")
-    ]);
-    if (!bookResponse.ok || !fillsResponse.ok) throw new Error("API indisponible");
-
-    const book = await bookResponse.json();
-    const executions = await fillsResponse.json();
-
-    const renderOrders = (items, emptyText) => items.length
-      ? items.map(o => `<tr><td>${Number(o.price).toLocaleString("fr-FR")}</td><td>${Number(o.amount).toLocaleString("fr-FR")}</td></tr>`).join("")
-      : `<tr><td colspan="2">${emptyText}</td></tr>`;
-
-    bids.innerHTML = renderOrders(book.bids || [], "Aucun ordre d'achat");
-    asks.innerHTML = renderOrders(book.asks || [], "Aucun ordre de vente");
-
-    const rows = executions.fills || [];
-    fills.innerHTML = rows.length
-      ? rows.map(f => `<tr><td>${Number(f.amount).toLocaleString("fr-FR")}</td><td>${Number(f.price).toLocaleString("fr-FR")}</td><td>${Number(f.quote_amount).toLocaleString("fr-FR")}</td></tr>`).join("")
-      : '<tr><td colspan="3">Aucune exécution</td></tr>';
-
-    status.textContent = "Carnet actualisé — simulation uniquement";
-  } catch (error) {
-    status.textContent = "Impossible de charger le carnet : API indisponible";
-  }
-}
-
-
-refreshOrderBook();
-setInterval(refreshOrderBook, 10000);
-</script>
-
-<div id="korax-market-data-status" style="margin:16px 0;padding:12px;border:1px solid #888;border-radius:8px">
-  KORX — Vérification de la source de marché...
-</div>
-<script>
-(async function updateKoraxMarketStatus() {
-  const box = document.getElementById("korax-market-data-status");
-  try {
-    const response = await fetch("http://127.0.0.1:5004/api/market-status");
-    if (!response.ok) throw new Error("API indisponible");
-    const data = await response.json();
-    box.textContent = data.real_market_data_available
-      ? "KORX — Transactions de marché enregistrées : " + data.market_trades
-      : "KORX — Source de marché en préparation : aucune transaction authentique.";
-  } catch (error) {
-    box.textContent = "KORX — API de marché indisponible.";
-  }
-})();
-</script>
-
-
-<section id="korax-external-sources"
- style="margin:20px 0;padding:16px;border:1px solid #888;border-radius:10px">
-  <h2>Suivi des sources externes</h2>
-  <p id="korax-feed-status">Chargement des statistiques...</p>
-  <div id="korax-source-list"></div>
-  <p style="font-size:12px">
-    Données non authentifiées — aucune connexion externe active.
-  </p>
-</section>
-
-<script>
-(async function loadKoraxSources() {
-  const box = document.getElementById("korax-source-list");
-  const status = document.getElementById("korax-feed-status");
-
-  async function refresh() {
-    try {
-      const response = await fetch(
-        "http://127.0.0.1:5004/api/external-feed-status"
-      );
-      if (!response.ok) throw new Error("API indisponible");
-
-      const data = await response.json();
-      status.textContent =
-        "Total reçu : " + data.records_received +
-        " | Marqué vérifié : " + data.verified_records;
-
-      box.replaceChildren();
-
-      (data.sources || []).forEach(source => {
-        const item = document.createElement("div");
-        item.style.padding = "10px 0";
-        item.style.borderTop = "1px solid #888";
-
-        const title = document.createElement("strong");
-        title.textContent = source.source;
-
-        const details = document.createElement("p");
-        details.textContent =
-          "Reçus : " + source.records_received +
-          " | Vérifiés : " + source.verified_records;
-
-        const last = document.createElement("p");
-        last.textContent =
-          "Dernière réception : " +
-          (source.last_received || "Aucune");
-
-        const connection = document.createElement("p");
-        connection.textContent = source.connected
-          ? "Connexion signalée"
-          : "Non connectée";
-
-        item.append(title, details, last, connection);
-        box.appendChild(item);
-      });
-    } catch (error) {
-      status.textContent = "API indisponible — statistiques non actualisées.";
-    }
-  }
-
-  await refresh();
-  setInterval(refresh, 30000);
-})();
-</script>
-
-
-<script>
-(async function(){
- const copyButton = document.getElementById("copy-wallet-address");
- if(copyButton){
-  copyButton.addEventListener("click", async function(){
-   const address = document.getElementById("wallet-address").value;
-   const status = document.getElementById("wallet-copy-status");
-   try{
-    await navigator.clipboard.writeText(address);
-    status.textContent = "Adresse copiée.";
-   }catch(e){
-    status.textContent = "Copie indisponible dans ce navigateur.";
-   }
-  });
- }
-
- const body = document.getElementById("wallet-transactions");
- if(body){
+let API=localStorage.getItem('korax_api')||'';document.getElementById('api-input').value=API;
+function setApi(){API=document.getElementById('api-input').value.replace(/\/$/,'');localStorage.setItem('korax_api',API);loadAll();}
+function tab(id,b){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');b.classList.add('active');}
+async function loadAll(){
+  const st=document.getElementById('net-status');document.getElementById('api-url-lbl').textContent=API||'non configurée';
+  if(!API){st.textContent='Hors ligne';st.className='badge warn';return;}
   try{
-   const response = await fetch("http://127.0.0.1:5004/api/wallet-transactions");
-   if(!response.ok) throw Error("API indisponible");
-   const data = await response.json();
-   body.replaceChildren();
-   if(!data.transactions || data.transactions.length === 0){
-    body.innerHTML = '<tr><td colspan="4">Aucune transaction trouvée.</td></tr>';
-   }else{
-    data.transactions.forEach(item=>{
-     const tr = document.createElement("tr");
-     const date = item.time ? new Date(item.time*1000).toLocaleString("fr-FR") : "—";
-     [date, item.category, Number(item.amount).toLocaleString("fr-FR"), item.confirmations].forEach(value=>{
-      const td = document.createElement("td");
-      td.textContent = value;
-      td.style.padding = "8px 5px";
-      tr.appendChild(td);
-     });
-     body.appendChild(tr);
-    });
-   }
-  }catch(e){
-   body.innerHTML = '<tr><td colspan="4">Historique indisponible.</td></tr>';
-  }
- }
-})();
+    const d=await(await fetch(API+'/api/status')).json();if(d.status!=='online')throw 1;
+    st.textContent='Nœud En Ligne';st.className='badge ok';
+    ['s-blocks','m-height'].forEach(i=>document.getElementById(i).textContent=d.blocks);
+    document.getElementById('m-diff').textContent=Number(d.difficulty).toFixed(6);
+    ['s-issued','t-issued'].forEach(i=>document.getElementById(i).textContent=d.issued_supply+' KORX');
+    ['s-circ','t-circ'].forEach(i=>document.getElementById(i).textContent=d.circulating_supply+' KORX');
+    document.getElementById('s-peers').textContent=d.connections;
+    document.getElementById('n-besthash').textContent=d.bestblockhash;
+    const blks=await(await fetch(API+'/api/blocks')).json();
+    document.getElementById('blocks-tbl').innerHTML=blks.map(b=>`<tr><td>${b.height}</td><td><code>${b.hash.slice(0,18)}...</code></td><td>${b.tx_count}</td><td>${Number(b.difficulty).toFixed(6)}</td></tr>`).join('');
+  }catch(e){st.textContent='RPC injoignable';st.className='badge warn';}
+}
+async function searchChain(){
+  const q=document.getElementById('tx-search').value.trim(),o=document.getElementById('search-res');
+  if(!API||!q)return;o.style.display='block';
+  try{o.textContent=JSON.stringify(await(await fetch(API+'/api/tx/'+encodeURIComponent(q))).json(),null,2);}catch(e){o.textContent='Erreur';}
+}
+loadAll();setInterval(loadAll,15000);
 </script>
-
 </body>
 </html>
-q
-

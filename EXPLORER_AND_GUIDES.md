@@ -15,7 +15,7 @@
 - **Target Block Time**: `10 minutes` (600 seconds)
 - **Difficulty Retargeting**: Every `2016 blocks`
 - **Address Format**: Bech32 (`korax1...`) | Base58 Prefix: `45`
-- **Default P2P Port**: `38333` | **Magic Bytes**: `0x4B 0x4F 0x52 0x58` (`KORX`)
+- **Default P2P Port**: `28333` | **Magic Bytes**: `0x4B 0x4F 0x52 0x58` (`KORX`)
 - **Genesis Block Hash**: `00009694264733aaa603999e1013c735a166e05bfb43b356ac498c6b7efab0ab`
 - **Official Explorer & Website**: https://vercel.app
 
@@ -37,9 +37,9 @@ chain=korax
 server=1
 listen=1
 discover=1
-port=38333
+port=28333
 rpcport=28332
-bind=0.0.0.0:38333
+bind=0.0.0.0:28333
 rpcbind=127.0.0.1
 rpcallowip=127.0.0.1
 fallbackfee=0.0001

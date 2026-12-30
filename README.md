@@ -9,7 +9,7 @@ KoraX (KORX) est une blockchain indépendante dérivée de Bitcoin Core, utilisa
 - **Offre minable** : `21 000 000 KORX`
 - **Récompense initiale** : `50 KORX` par bloc (à partir du bloc 2)
 - **Halving** : Tous les `210 000 blocs` | **Temps cible** : `10 minutes`
-- **Port P2P** : `38333` | **Magic Bytes** : `K O R X` (`0x4B4F5258`)
+- **Port P2P** : `28333` | **Magic Bytes** : `K O R X` (`0x4B4F5258`)
 - **Hash Genesis** : `00009694264733aaa603999e1013c735a166e05bfb43b356ac498c6b7efab0ab`
 
 ## Documentation

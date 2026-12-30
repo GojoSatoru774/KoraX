@@ -1,0 +1,22 @@
+# Configuration officielle d'un nœud externe KoraX (KORX) - Ordinateur / Serveur
+# Copiez ce fichier vers ~/.korax/bitcoin.conf avant de démarrer bitcoind
+
+chain=korax
+server=1
+daemon=1
+listen=1
+port=28333
+
+# Sécurité RPC stricte : ne JAMAIS exposer le RPC sur Internet (0.0.0.0)
+rpcbind=127.0.0.1
+rpcallowip=127.0.0.1
+rpcport=28332
+
+# Désactivation des DNS seeds tant que le réseau est en phase P2P sur invitation
+dnsseed=0
+listenonion=0
+
+# Connexion manuelle aux pairs actifs (remplacez par l'adresse IP ou le tunnel fourni par un opérateur actif)
+# addnode=<ADRESSE_IP_DU_PAIR>:28333
+
+fallbackfee=0.0001
