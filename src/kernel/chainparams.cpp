@@ -713,9 +713,6 @@ public:
         consensus.nPowTargetTimespan = 14 * 24 * 60 * 60;
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.fPowNoRetargeting = false;
-        arith_uint256 korax_pow_limit;
-        korax_pow_limit.SetCompact(0x1f00ffff);
-        consensus.powLimit = ArithToUint256(korax_pow_limit);
 
         pchMessageStart = {
             static_cast<unsigned char>('K'),
@@ -751,7 +748,7 @@ public:
         const char* timestamp = "KoraX genesis block - independent network";
         const CScript output_script = CScript() << OP_TRUE;
 
-        const uint32_t genesis_bits = 0x1f00ffff;
+        const uint32_t genesis_bits = 0x207fffff;
         arith_uint256 genesis_target;
         genesis_target.SetCompact(genesis_bits);
 
